@@ -129,7 +129,11 @@
     drawRipples: hd ? drawRipples : undefined,
 
     drawChar(c, a, frame, t) {
-      const p = who(a), scale = a.isSub ? .75 : 1, inBoat = a.walking || !onRaft(a.x, a.y);
+      const inBoat = a.walking || !onRaft(a.x, a.y);
+      // sub-agents are the grandchild (หลาน) in their own small boat, drawn kid-sized already; poses the kid
+      // doesn't have yet (on foot) fall back to the parent's at 3/4 size
+      const kid = a.isSub && inBoat && SHEETS.kid_boat_idle;
+      const p = kid ? 'kid_' : who(a), scale = a.isSub && !kid ? .75 : 1;
       let flip = a.flip;
       // a failed step: the error strip plays once over the 1.8 s error state; without one, the old head-shake
       const oops = a.mode === 'error' && inBoat && !a.walking && SHEETS[p + 'boat_error'];
@@ -140,7 +144,7 @@
       }
       const bob = Math.sin(t * 2.2 + a.id) * .6, x = a.x, y = a.y + bob;   // blit snaps it: smooth in HD
       if (a.walking) for (let i = 0; i < 3; i++) R(c, x + (flip ? 1 : -1) * (14 + i * 4), y + 2 + (i % 2), 3, 1, `rgba(220,255,245,${.55 - i * .15})`);
-      PX.ellipse(c, Math.round(x), Math.round(y + 3), 13 * scale, 2, 'rgba(10,50,50,.35)');
+      PX.ellipse(c, Math.round(x), Math.round(y + 3), 13 * (a.isSub ? .75 : 1), 2, 'rgba(10,50,50,.35)');
       // moving: the paddle strip if this character has one, else the idle loop run faster.
       // queued at ป้าแดง's desk for approval: waving an order slip
       const asking = !a.walking && a.cur && a.cur.type === 'perm' && !a.approved && SHEETS[p + 'boat_ask'];

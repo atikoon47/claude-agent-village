@@ -270,5 +270,21 @@
   "ax": 21,
   "ay": 99,
   "density": 4
+ },
+ "kid_boat_idle": {
+  "w": 22,
+  "h": 13,
+  "frames": 4,
+  "ax": 9,
+  "ay": 12,
+  "density": 1
+ },
+ "kid_boat_idle@4x": {
+  "w": 89,
+  "h": 53,
+  "frames": 4,
+  "ax": 35,
+  "ay": 52,
+  "density": 4
  }
 }
