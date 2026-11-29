@@ -50,6 +50,7 @@ THEMES = {
             'boat_paddle': ('boat_paddle.webp', None),
             'boat_idle': ('boat_idle.webp', None),     # 2x3 grid
             'boat_ask': ('boat_ask.webp', [0, 1, 2, 3, 4]),  # frame 6 lost the slip
+            'boat_work': ('boat_work.webp', None),     # packing fruit in a banana leaf (2x3 grid)
             'foot_idle': ('foot_idle.png', None),
         }),
     },

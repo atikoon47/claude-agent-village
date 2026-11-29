@@ -199,6 +199,14 @@
   "ay": 25,
   "density": 1
  },
+ "merchant_boat_work": {
+  "w": 36,
+  "h": 25,
+  "frames": 6,
+  "ax": 13,
+  "ay": 23,
+  "density": 1
+ },
  "merchant_foot_idle": {
   "w": 11,
   "h": 25,
@@ -229,6 +237,14 @@
   "frames": 5,
   "ax": 58,
   "ay": 102,
+  "density": 4
+ },
+ "merchant_boat_work@4x": {
+  "w": 144,
+  "h": 102,
+  "frames": 6,
+  "ax": 54,
+  "ay": 96,
   "density": 4
  },
  "merchant_foot_idle@4x": {
