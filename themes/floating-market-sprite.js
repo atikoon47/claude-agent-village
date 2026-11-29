@@ -131,7 +131,9 @@
     drawChar(c, a, frame, t) {
       const p = who(a), scale = a.isSub ? .75 : 1, inBoat = a.walking || !onRaft(a.x, a.y);
       let flip = a.flip;
-      if (a.mode === 'error') flip = Math.sin(t * 10) > 0;
+      // a failed step: the error strip plays once over the 1.8 s error state; without one, the old head-shake
+      const oops = a.mode === 'error' && inBoat && !a.walking && SHEETS[p + 'boat_error'];
+      if (a.mode === 'error' && !oops) flip = Math.sin(t * 10) > 0;
       if (!inBoat) {
         if (!blit(c, p + 'foot_idle', a.color, 0, a.x, a.y, flip, scale, hd)) M.drawChar.call(this, c, a, frame, t);
         return;
@@ -145,9 +147,10 @@
       if (asking) flip = a.x > this.places.permission.x;   // turn to face ป้าแดง's desk with the slip
       // busy at a stop (taking a job, running a tool, wrapping up): packing fruit
       const working = !a.walking && !asking && (a.mode === 'work' || a.mode === 'live') && SHEETS[p + 'boat_work'];
-      const sheet = asking ? p + 'boat_ask' : working ? p + 'boat_work'
+      const sheet = oops ? p + 'boat_error' : asking ? p + 'boat_ask' : working ? p + 'boat_work'
         : a.walking && SHEETS[p + 'boat_paddle'] ? p + 'boat_paddle' : p + 'boat_idle';
-      const f = sheet === p + 'boat_idle' ? 0 : Math.floor(t * (a.walking ? 8 : 5) + a.id);
+      const f = sheet === p + 'boat_idle' ? 0 : oops ? Math.min(5, Math.floor((a.t || 0) / 1.8 * 6))
+        : Math.floor(t * (a.walking ? 8 : 5) + a.id);
       if (!blit(c, sheet, a.color, f, x, y + 3, flip, scale, hd)) M.drawChar.call(this, c, a, frame, t);
     },
     // ป้าแดง: at her desk in the permission centre, or paddling out to check on someone

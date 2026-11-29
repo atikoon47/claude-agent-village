@@ -36,6 +36,7 @@ THEMES = {
             # height alone made the boat ~20% small: scaled to match the idle boat's hull
             'boat_ask': ('boat_ask.webp', None, 1.2),
             'boat_work': ('boat_work.webp', None, .87),    # packing fruit in a banana leaf (2x3 grid); boat drawn ~14% big
+            'boat_error': ('boat_error.webp', None, .87),  # fruit tumbles, she grabs it, sighs (2x3 grid); boat ~14% big
             'foot_idle': ('foot_idle.png', None),
         }),
         'lead_': ('lead', {                          # ป้าแดง, the harbour boss: red blouse, never recoloured

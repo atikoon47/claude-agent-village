@@ -31,6 +31,14 @@
   "ay": 18,
   "density": 1
  },
+ "boat_error": {
+  "w": 31,
+  "h": 21,
+  "frames": 6,
+  "ax": 13,
+  "ay": 20,
+  "density": 1
+ },
  "foot_idle": {
   "w": 13,
   "h": 27,
@@ -52,7 +60,7 @@
   "h": 89,
   "frames": 6,
   "ax": 53,
-  "ay": 85,
+  "ay": 86,
   "density": 4
  },
  "boat_ask@4x": {
@@ -65,10 +73,18 @@
  },
  "boat_work@4x": {
   "w": 117,
-  "h": 76,
+  "h": 77,
   "frames": 6,
   "ax": 49,
   "ay": 74,
+  "density": 4
+ },
+ "boat_error@4x": {
+  "w": 123,
+  "h": 87,
+  "frames": 6,
+  "ax": 54,
+  "ay": 85,
   "density": 4
  },
  "foot_idle@4x": {
@@ -76,7 +92,7 @@
   "h": 108,
   "frames": 3,
   "ax": 24,
-  "ay": 105,
+  "ay": 106,
   "density": 4
  },
  "lead_desk_idle": {
