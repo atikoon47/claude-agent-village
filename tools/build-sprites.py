@@ -55,6 +55,12 @@ THEMES = {
             'boat_error': ('boat_error.webp', None),   # fruit tumbles overboard, he grabs it, scratches his head
             'foot_idle': ('foot_idle.png', None),
         }),
+        'kid_': ('kid', {                            # the grandchild (หลาน): sub-agents, shared by both vendors
+            # 2x2 grid. A kid's head is big for the body, so head height alone made the boat bigger than an
+            # adult's: scaled so it is ~3/4 of a vendor's boat, the size sub-agents always had
+            'boat_idle': ('boat_idle.webp', None, .62),
+            'boat_paddle': ('boat_paddle.webp', None, .62),   # 2 columns x 3 rows
+        }),
     },
 }
 
