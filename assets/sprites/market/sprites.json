@@ -180,7 +180,7 @@
   "h": 25,
   "frames": 4,
   "ax": 13,
-  "ay": 24,
+  "ay": 23,
   "density": 1
  },
  "merchant_boat_idle": {
@@ -208,15 +208,15 @@
   "density": 1
  },
  "merchant_boat_error": {
-  "w": 36,
+  "w": 37,
   "h": 26,
   "frames": 6,
-  "ax": 13,
-  "ay": 23,
+  "ax": 14,
+  "ay": 24,
   "density": 1
  },
  "merchant_foot_idle": {
-  "w": 11,
+  "w": 12,
   "h": 25,
   "frames": 3,
   "ax": 5,
@@ -224,11 +224,11 @@
   "density": 1
  },
  "merchant_boat_paddle@4x": {
-  "w": 139,
-  "h": 101,
+  "w": 141,
+  "h": 100,
   "frames": 4,
-  "ax": 52,
-  "ay": 99,
+  "ax": 53,
+  "ay": 97,
   "density": 4
  },
  "merchant_boat_idle@4x": {
