@@ -288,11 +288,11 @@
   "density": 1
  },
  "kid_boat_work": {
-  "w": 24,
-  "h": 13,
-  "frames": 2,
-  "ax": 10,
-  "ay": 11,
+  "w": 22,
+  "h": 12,
+  "frames": 6,
+  "ax": 9,
+  "ay": 10,
   "density": 1
  },
  "kid_boat_idle@4x": {
@@ -312,11 +312,11 @@
   "density": 4
  },
  "kid_boat_work@4x": {
-  "w": 94,
-  "h": 50,
-  "frames": 2,
-  "ax": 43,
-  "ay": 48,
+  "w": 90,
+  "h": 44,
+  "frames": 6,
+  "ax": 38,
+  "ay": 43,
   "density": 4
  }
 }
