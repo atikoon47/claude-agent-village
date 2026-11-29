@@ -60,6 +60,9 @@ THEMES = {
             # adult's: scaled so it is ~3/4 of a vendor's boat, the size sub-agents always had
             'boat_idle': ('boat_idle.webp', None, .62),
             'boat_paddle': ('boat_paddle.webp', None, .62),   # 2 columns x 3 rows
+            # wrapping fruit in a banana leaf: two 3-frame rows from Gemini, stacked into one image. The boat is
+            # drawn ~18% long next to the head, so scaled to match the idle boat's hull
+            'boat_work': ('boat_work.png', None, .53),
         }),
     },
 }

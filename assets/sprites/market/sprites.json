@@ -281,10 +281,18 @@
  },
  "kid_boat_paddle": {
   "w": 22,
-  "h": 13,
+  "h": 14,
   "frames": 6,
   "ax": 9,
   "ay": 12,
+  "density": 1
+ },
+ "kid_boat_work": {
+  "w": 22,
+  "h": 12,
+  "frames": 6,
+  "ax": 9,
+  "ay": 10,
   "density": 1
  },
  "kid_boat_idle@4x": {
@@ -301,6 +309,14 @@
   "frames": 6,
   "ax": 36,
   "ay": 51,
+  "density": 4
+ },
+ "kid_boat_work@4x": {
+  "w": 90,
+  "h": 44,
+  "frames": 6,
+  "ax": 38,
+  "ay": 43,
   "density": 4
  }
 }
