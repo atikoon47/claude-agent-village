@@ -42,19 +42,26 @@
     for (const [dx, dy] of [[-8, 2], [8, 2], [-6, -3], [6, -3], [0, -5], [-9, 5], [9, 5]]) PX.path(c, tx, ty, tx + dx, ty + dy, 2, dy < 0 ? '#3d9a4a' : '#2c7a3a');
     R(c, tx - 1, ty, 3, 2, '#6e4a28');
   }
+  // an HD style's scenery pictures (drawPic), set at the start of every drawStatic; null in the pixel style.
+  // The small props below draw their picture instead when there is one.
+  let PIC = null;
   function bush(c, x, y, s = 1) {
+    if (PIC && PIC(c, 'prop_shrub', x, y + 3 * s, .5, s)) return;
     for (const [dx, dy, r, col] of [[-4, 0, 4, '#2c7a3a'], [4, 0, 4, '#2c7a3a'], [0, -3, 5, '#3d9a4a'], [-2, -5, 3, '#4fb35a']]) PX.ellipse(c, x + dx * s, y + dy * s, r * s, r * s * .8, col);
   }
   function potPalm(c, x, y) {
+    if (PIC && PIC(c, 'prop_palm', x, y)) return;
     R(c, x - 4, y - 5, 9, 5, '#b5562e'); R(c, x - 4, y - 5, 9, 1, '#d8743e'); R(c, x - 3, y - 1, 7, 1, '#8a3e20');
     for (const [dx, dy] of [[-8, -8], [8, -8], [-6, -13], [6, -13], [0, -15], [-9, -4], [9, -4]]) PX.path(c, x, y - 5, x + dx, y - 5 + dy, 2, dy < -10 ? '#4fb35a' : '#2f8a3e');
   }
   function flowers(c, x, y, rnd) { for (let i = 0; i < 6; i++) { const fx = x + Math.floor(rnd() * 10) - 5, fy = y + Math.floor(rnd() * 4) - 2; R(c, fx, fy, 2, 2, ['#ff9ad5', '#f4d35e', '#ff6a5a', '#ffffff'][i % 4]); } }
   function lotus(c, x, y, flower) {
+    if (PIC && PIC(c, flower ? 'prop_lotus_flower' : 'prop_lotus', x, y + 3)) return;
     PX.ellipse(c, x, y, 6, 3, '#3f8f3a'); PX.ellipse(c, x - 1, y - 1, 5, 2, '#5aae4a'); R(c, x + 1, y - 1, 3, 1, '#2f7a72');
     if (flower) { R(c, x - 2, y - 4, 5, 3, '#ff9ad5'); R(c, x - 1, y - 6, 3, 2, '#ffb8e4'); R(c, x, y - 7, 1, 1, '#ffe0f2'); R(c, x - 3, y - 2, 1, 1, '#e86aa8'); R(c, x + 3, y - 2, 1, 1, '#e86aa8'); }
   }
   function lamp(c, x, y) {
+    if (PIC && PIC(c, 'prop_lamp', x + 1, y + 1)) return;
     R(c, x - 3, y - 2, 7, 3, '#4a301a'); R(c, x, y - 22, 2, 20, '#3b2414');
     R(c, x - 3, y - 30, 8, 8, '#3b2414'); R(c, x - 2, y - 29, 6, 6, '#ffc65a'); R(c, x - 1, y - 28, 2, 2, '#fff0b8');
     R(c, x - 4, y - 32, 10, 2, '#7a2a1a'); R(c, x - 2, y - 34, 6, 2, '#7a2a1a');
@@ -128,6 +135,7 @@
   }
   function emptyBoat(c, x, y, L = 22) {
     PX.ellipse(c, x, y + 2, L / 2 + 1, 2, 'rgba(10,50,50,.35)');
+    if (PIC && PIC(c, 'prop_boat', x, y + 3, .5, L / 20)) return;
     R(c, x - L / 2 + 2, y - 1, L - 4, 1, '#9a6438'); R(c, x - L / 2 + 2, y - 2, L - 4, 1, '#3d220d');
     R(c, x - L / 2, y, L, 2, '#5a3518'); R(c, x - L / 2 + 2, y + 2, L - 4, 1, '#3d220d');
     R(c, x - L / 2 - 1, y - 3, 2, 3, '#5a3518'); R(c, x + L / 2 - 1, y - 3, 2, 3, '#5a3518');
@@ -177,14 +185,17 @@
 
     drawStatic(c) {
       const rnd = PX.rng(1983);
-      this.lanterns = []; this.stallFronts = [];
+      this.lanterns = []; this.stallFronts = []; PIC = this.drawPic || null;
       // top bank: jungle behind, packed earth in front
-      R(c, 0, 0, 400, WATER_TOP, '#9c7a4a'); PX.speckle(c, 0, 20, 400, 40, ['#8a6a3e', '#ad8a58'], .05, rnd);
-      for (let x = -6; x < 410; x += 9) bush(c, x, 10 + Math.floor(rnd() * 8), 1.4 + rnd() * .5);
-      for (const [x, h] of [[8, 34], [130, 30], [150, 24], [258, 28], [272, 32], [392, 34]]) palm(c, x, 50, h);
+      R(c, 0, 0, 400, WATER_TOP, '#9c7a4a');
+      if (!(this.drawBank && this.drawBank(c, 54))) {   // an HD style may bring its own picture of the bank
+        PX.speckle(c, 0, 20, 400, 40, ['#8a6a3e', '#ad8a58'], .05, rnd);
+        for (let x = -6; x < 410; x += 9) bush(c, x, 10 + Math.floor(rnd() * 8), 1.4 + rnd() * .5);
+        for (const [x, h] of [[8, 34], [130, 30], [150, 24], [258, 28], [272, 32], [392, 34]]) palm(c, x, 50, h);
+      }
       // bottom boardwalk area + a strip of canal at the very bottom
       R(c, 0, WATER_BOT, 400, 240 - WATER_BOT, '#b08050');
-      for (let y = WATER_BOT; y < 232; y += 6) { R(c, 0, y, 400, 1, '#93683e'); for (let x = (y / 6 % 2) * 20; x < 400; x += 40) R(c, x, y, 1, 6, '#93683e'); }
+      if (!(this.drawFloor && this.drawFloor(c, 0, WATER_BOT, 400, 230 - WATER_BOT))) for (let y = WATER_BOT; y < 232; y += 6) { R(c, 0, y, 400, 1, '#93683e'); for (let x = (y / 6 % 2) * 20; x < 400; x += 40) R(c, x, y, 1, 6, '#93683e'); }
       R(c, 0, 230, 400, 10, '#2f9aa8'); R(c, 0, 230, 400, 1, '#6e4a28');
       // canal: bright turquoise, deeper in the middle
       for (let y = WATER_TOP; y < WATER_BOT; y++) {
@@ -195,7 +206,9 @@
       // a style can paint its own water over this one (it runs here, so everything after still lands on top)
       if (this.drawCanal) this.drawCanal(c, WATER_TOP, WATER_BOT);
       // top boardwalk with a rail of pilings along the water
-      R(c, 0, 54, 400, 18, '#b08050'); for (let x = 0; x < 400; x += 5) R(c, x, 54, 1, 18, '#93683e'); R(c, 0, 54, 400, 1, '#c99a64');
+      R(c, 0, 54, 400, 18, '#b08050');
+      if (!(this.drawFloor && this.drawFloor(c, 0, 54, 400, 18))) for (let x = 0; x < 400; x += 5) R(c, x, 54, 1, 18, '#93683e');
+      R(c, 0, 54, 400, 1, '#c99a64');
       R(c, 0, 71, 400, 2, '#6e4a28');
       for (let x = 6; x < 400; x += 18) { R(c, x, 64, 4, 14, '#6e4a28'); R(c, x, 64, 4, 1, '#a8784a'); R(c, x + 1, 77, 2, 2, 'rgba(10,50,50,.3)'); }
       R(c, 0, 66, 400, 1, '#5a3518');
@@ -229,12 +242,14 @@
       // lotus + lily pads
       for (const [x, y] of [[54, 98], [62, 104], [138, 94], [146, 98], [200, 120], [226, 112], [250, 120], [276, 96], [290, 140], [176, 150], [30, 146], [200, 140], [300, 104]]) lotus(c, x, y, rnd() < .6);
       // moored fruit boat on the left
-      PX.ellipse(c, 24, 126, 26, 3, 'rgba(10,50,50,.35)');
-      R(c, 2, 112, 40, 12, '#5a3518'); R(c, 4, 110, 36, 3, '#8a5630');
-      for (let k = 0; k < 9; k++) PX.ellipse(c, 7 + k * 4, 109, 2, 2, FRUIT[k % 5]);
-      for (const px of [5, 38]) R(c, px, 94, 1, 16, '#6e4a28');
-      for (let i = 0; i < 40; i++) R(c, 2 + i, 92, 1, 5, Math.floor(i / 5) % 2 ? '#f6efe0' : '#e8553f');
-      R(c, 0, 123, 46, 2, '#3d220d');
+      PX.ellipse(c, 26, 126, 27, 3, 'rgba(10,50,50,.35)');
+      if (!(this.drawPic && this.drawPic(c, 'fruit_boat', 0, 126, 0))) {   // an HD style may bring its own picture
+        R(c, 2, 112, 40, 12, '#5a3518'); R(c, 4, 110, 36, 3, '#8a5630');
+        for (let k = 0; k < 9; k++) PX.ellipse(c, 7 + k * 4, 109, 2, 2, FRUIT[k % 5]);
+        for (const px of [5, 38]) R(c, px, 94, 1, 16, '#6e4a28');
+        for (let i = 0; i < 40; i++) R(c, 2 + i, 92, 1, 5, Math.floor(i / 5) % 2 ? '#f6efe0' : '#e8553f');
+        R(c, 0, 123, 46, 2, '#3d220d');
+      }
 
       // ── waiting raft: bamboo deck, thatched hut, cushions and coconuts; two empty boats tied alongside
       const { x: rx, y: ry, w: rw, h: rh } = RAFT;
@@ -255,18 +270,25 @@
       }
       for (const [bx, by] of [[rx + rw + 14, ry + 6], [rx + rw + 14, ry + 18]]) { emptyBoat(c, bx, by, 20); R(c, rx + rw, by - 1, 4, 1, '#d8b46a'); }
 
-      // ── dispatch dock on the right
-      R(c, 352, 96, 48, 56, '#a8784a'); for (let y = 98; y < 152; y += 4) R(c, 352, y, 48, 1, '#8a5e36');
-      R(c, 352, 96, 48, 1, '#c99a64'); R(c, 352, 151, 48, 2, '#5a3518');
-      for (const [px, py] of [[352, 150], [352, 120], [352, 98]]) { R(c, px - 2, py - 4, 4, 10, '#6e4a28'); R(c, px - 2, py - 4, 4, 1, '#a8784a'); }
-      lamp(c, 362, 116); this.lamps = [[362, 116]];
-      R(c, 380, 138, 9, 7, '#c9a35a'); R(c, 380, 138, 9, 1, '#e4c47e'); R(c, 390, 140, 7, 5, '#4f9a3f'); R(c, 392, 140, 1, 5, '#e4c47e');
-      R(c, 392, 100, 1, 12, '#6e4a28'); R(c, 393, 100, 6, 4, '#ff9ad5');
+      // ── dispatch dock on the right (an HD picture: deck from y 96, with its own lantern)
+      this.lamps = [];
+      const dock = this.drawPic && this.drawPic(c, 'dock', 342, 144, 0);
+      if (dock) this.lanterns.push([dock.x + 12, dock.y + 1]);
+      else {
+        R(c, 352, 96, 48, 56, '#a8784a'); for (let y = 98; y < 152; y += 4) R(c, 352, y, 48, 1, '#8a5e36');
+        R(c, 352, 96, 48, 1, '#c99a64'); R(c, 352, 151, 48, 2, '#5a3518');
+        for (const [px, py] of [[352, 150], [352, 120], [352, 98]]) { R(c, px - 2, py - 4, 4, 10, '#6e4a28'); R(c, px - 2, py - 4, 4, 1, '#a8784a'); }
+        lamp(c, 362, 116); this.lamps.push([362, 116]);
+        R(c, 380, 138, 9, 7, '#c9a35a'); R(c, 380, 138, 9, 1, '#e4c47e'); R(c, 390, 140, 7, 5, '#4f9a3f'); R(c, 392, 140, 1, 5, '#e4c47e');
+        R(c, 392, 100, 1, 12, '#6e4a28'); R(c, 393, 100, 6, 4, '#ff9ad5');
+      }
 
       // ── bottom boardwalk: rail posts at the water edge, stalls, lamps, centre pier
       for (let x = 4; x < 400; x += 18) if (x > 64 && x < 290) { R(c, x, 166, 4, 12, '#6e4a28'); R(c, x, 166, 4, 1, '#a8784a'); }
       R(c, 64, WATER_BOT, 226, 2, '#6e4a28');
-      R(c, 176, WATER_BOT, 48, 58, '#a8784a'); for (let y = WATER_BOT + 2; y < 230; y += 4) R(c, 176, y, 48, 1, '#8a5e36');
+      R(c, 176, WATER_BOT, 48, 58, '#a8784a');
+      if (this.drawFloor && this.drawFloor(c, 176, WATER_BOT, 48, 58)) R(c, 176, WATER_BOT, 48, 58, 'rgba(60,30,10,.14)');   // a shade darker than the walk
+      else for (let y = WATER_BOT + 2; y < 230; y += 4) R(c, 176, y, 48, 1, '#8a5e36');
       for (const px of [176, 222]) R(c, px, WATER_BOT - 4, 3, 60, '#6e4a28');
       R(c, 190, 206, 20, 8, '#8a5630'); R(c, 190, 206, 20, 1, '#b07a44'); flowers(c, 200, 203, rnd); bush(c, 200, 202, .8);
       for (const x of [143, 273]) lamp(c, x, 206); this.lamps.push([143, 206], [273, 206]);

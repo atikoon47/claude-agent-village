@@ -450,5 +450,181 @@
   "ay": 143,
   "density": 4,
   "cy": 0.719
+ },
+ "fruit_boat": {
+  "w": 54,
+  "h": 20,
+  "frames": 1,
+  "ax": 0,
+  "ay": 19,
+  "density": 1
+ },
+ "fruit_boat@4x": {
+  "w": 216,
+  "h": 78,
+  "frames": 1,
+  "ax": 0,
+  "ay": 77,
+  "density": 4
+ },
+ "dock": {
+  "w": 65,
+  "h": 56,
+  "frames": 1,
+  "ax": 0,
+  "ay": 55,
+  "density": 1
+ },
+ "dock@4x": {
+  "w": 260,
+  "h": 225,
+  "frames": 1,
+  "ax": 0,
+  "ay": 224,
+  "density": 4
+ },
+ "carrier": {
+  "w": 64,
+  "h": 20,
+  "frames": 1,
+  "ax": 0,
+  "ay": 19,
+  "density": 1
+ },
+ "carrier@4x": {
+  "w": 256,
+  "h": 80,
+  "frames": 1,
+  "ax": 0,
+  "ay": 79,
+  "density": 4
+ },
+ "bank": {
+  "w": 92,
+  "h": 54,
+  "frames": 1,
+  "ax": 0,
+  "ay": 53,
+  "density": 1
+ },
+ "bank@4x": {
+  "w": 368,
+  "h": 215,
+  "frames": 1,
+  "ax": 0,
+  "ay": 214,
+  "density": 4
+ },
+ "planks": {
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "ax": 0,
+  "ay": 63,
+  "density": 1
+ },
+ "planks@4x": {
+  "w": 256,
+  "h": 256,
+  "frames": 1,
+  "ax": 0,
+  "ay": 255,
+  "density": 4
+ },
+ "prop_lamp": {
+  "w": 13,
+  "h": 34,
+  "frames": 1,
+  "ax": 0,
+  "ay": 33,
+  "density": 1
+ },
+ "prop_lamp@4x": {
+  "w": 52,
+  "h": 136,
+  "frames": 1,
+  "ax": 0,
+  "ay": 135,
+  "density": 4
+ },
+ "prop_palm": {
+  "w": 16,
+  "h": 20,
+  "frames": 1,
+  "ax": 0,
+  "ay": 19,
+  "density": 1
+ },
+ "prop_palm@4x": {
+  "w": 63,
+  "h": 80,
+  "frames": 1,
+  "ax": 0,
+  "ay": 79,
+  "density": 4
+ },
+ "prop_shrub": {
+  "w": 12,
+  "h": 10,
+  "frames": 1,
+  "ax": 0,
+  "ay": 9,
+  "density": 1
+ },
+ "prop_shrub@4x": {
+  "w": 47,
+  "h": 40,
+  "frames": 1,
+  "ax": 0,
+  "ay": 39,
+  "density": 4
+ },
+ "prop_lotus_flower": {
+  "w": 13,
+  "h": 7,
+  "frames": 1,
+  "ax": 0,
+  "ay": 6,
+  "density": 1
+ },
+ "prop_lotus_flower@4x": {
+  "w": 52,
+  "h": 29,
+  "frames": 1,
+  "ax": 0,
+  "ay": 28,
+  "density": 4
+ },
+ "prop_lotus": {
+  "w": 12,
+  "h": 6,
+  "frames": 1,
+  "ax": 0,
+  "ay": 5,
+  "density": 1
+ },
+ "prop_lotus@4x": {
+  "w": 48,
+  "h": 24,
+  "frames": 1,
+  "ax": 0,
+  "ay": 23,
+  "density": 4
+ },
+ "prop_boat": {
+  "w": 22,
+  "h": 6,
+  "frames": 1,
+  "ax": 0,
+  "ay": 5,
+  "density": 1
+ },
+ "prop_boat@4x": {
+  "w": 88,
+  "h": 24,
+  "frames": 1,
+  "ax": 0,
+  "ay": 23,
+  "density": 4
  }
 }
