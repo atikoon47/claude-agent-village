@@ -223,6 +223,30 @@
       if (!blit(c, sheet, col, 0, x, y + 6, i === 2, 1, hd, counter ? counter[1] : null))
         M.drawStallVendor ? M.drawStallVendor.call(this, c, x, y, col, i, t) : null;
     },
+    // the long-tail cargo boat by the dispatch dock: the picture, with up to 5 banana-leaf parcels on its deck
+    drawCarrier(c, car, t) {
+      const s = hd && SHEETS[c.getTransform().a > 1.5 ? 'carrier@4x' : 'carrier'];
+      if (!s) return M.drawCarrier.call(this, c, car, t);
+      let ox = 0, alpha = 1;
+      if (car.phase === 'leaving') { ox = car.t * car.t * 22; alpha = Math.max(0, 1 - car.t / 2.2); }
+      else if (car.phase === 'gone') return;
+      else if (car.phase === 'returning') alpha = Math.min(1, car.t / 2);
+      c.globalAlpha = alpha;
+      const x = 318 + ox, y = 120 + Math.sin(t * 1.8) * .6;   // x: the hull's middle, y: the waterline
+      if (car.phase === 'leaving') for (let i = 0; i < 5; i++) R(c, x - 30 - i * 5, y + 1 + (i % 2), 4, 1, `rgba(220,255,245,${.6 - i * .1})`);
+      PX.ellipse(c, Math.round(x), Math.round(y + 3), 22, 3, 'rgba(10,50,50,.35)');
+      const d = s.density, w = s.w / d, h = s.h / d, bottom = y + 4;
+      c.drawImage(s.img, x - 34.6, bottom - h, w, h);         // hull middle is 34.6 px in from the engine end
+      // parcels between the roof poles: 3 on the deck, then 2 on top
+      for (let i = 0; i < car.count; i++) {
+        const top = i > 2, px = x - 13 + (top ? 3.5 + (i - 3) * 7 : i * 7), py = bottom - 10 - (top ? 3.5 : 0);
+        c.fillStyle = '#2a3a18'; c.fillRect(px, py, 6.5, 4.5);
+        c.fillStyle = '#566b2c'; c.fillRect(px + .25, py + .25, 6, 4);
+        c.fillStyle = '#6e8638'; c.fillRect(px + .25, py + .25, 6, 1.25);
+        c.fillStyle = '#e4c47e'; c.fillRect(px + 3, py + .25, .5, 4); c.fillRect(px + .25, py + 2, 6, .5);
+      }
+      c.globalAlpha = 1;
+    },
     drawLeadPortrait(c, x, y) { if (!blit(c, 'lead_portrait', null, 0, 8, 25, false)) M.drawLeadPortrait.call(this, c, x, y); },
     drawPortrait(c, a) { if (!blit(c, who(a) + 'foot_idle', a.color, 0, a.x, 25, false)) M.drawPortrait.call(this, c, a); },
   }

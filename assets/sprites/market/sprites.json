@@ -482,5 +482,21 @@
   "ax": 0,
   "ay": 224,
   "density": 4
+ },
+ "carrier": {
+  "w": 64,
+  "h": 20,
+  "frames": 1,
+  "ax": 0,
+  "ay": 19,
+  "density": 1
+ },
+ "carrier@4x": {
+  "w": 256,
+  "h": 80,
+  "frames": 1,
+  "ax": 0,
+  "ay": 79,
+  "density": 4
  }
 }

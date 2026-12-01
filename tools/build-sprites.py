@@ -87,6 +87,7 @@ SCENERY = {
         'stall_blue': ('stall_blue.webp', 44, 'counter'),
         'fruit_boat': ('fruit_boat.png', 54),    # the fruit boat moored on the left
         'dock': ('dock.webp', 65),               # the dispatch dock (ท่าเรือส่งงาน); runs off the right edge
+        'carrier': ('carrier.png', 64),          # the long-tail cargo boat; the game adds the parcels
     },
 }
 
