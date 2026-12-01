@@ -73,6 +73,21 @@ THEMES = {
     },
 }
 
+# theme -> scenery: {name: (source file in <theme>/src/scene, width in world px, optional 'counter')}. One still
+# image each, drawn by the theme's HD style in place of its code-drawn version; full colour (no palette), alpha
+# snapped on/off. 'counter': a stall; finds the counter's top edge (stored as cy, 0-1 down the picture) so the
+# game can redraw the counter over the vendor standing behind it.
+SCENERY = {
+    'market': {
+        'raft': ('raft.webp', 70),       # the waiting raft (แพพักรองาน): deck 68 wide in the world
+        'house_read': ('house_read.webp', 84),   # the library shop (ห้องสมุดร้านค้า) on the top bank
+        'house_perm': ('house_perm.webp', 84),   # the harbour office (ศูนย์ผู้ใช้งาน); ป้าแดง's desk goes in front
+        'house_web': ('house_web.webp', 86),     # the news stand (หอกรองข่าว)
+        'stall_red': ('stall_red.png', 62, 'counter'),    # fruit stalls on the bottom bank (awning overhangs)
+        'stall_blue': ('stall_blue.webp', 44, 'counter'),
+    },
+}
+
 
 def load(path):
     a = np.array(Image.open(path).convert('RGB')).astype(np.int32)
@@ -208,6 +223,28 @@ def build_theme(theme, characters):
             strips[prefix + name] = (rgb, fr, k)
         build(strips, 1, 28, meta, out, shirt_kind, recolor)
         build(strips, HD, 128, meta, out, shirt_kind, recolor)
+    for name, (f, width, *kind) in SCENERY.get(theme, {}).items():
+        rgb, mask = load(os.path.join(src, 'scene', f))
+        ys, xs = np.nonzero(mask)
+        extra = {}
+        if 'counter' in kind:
+            # the counter ledge is the longest unbroken run in the lower half: vines and posts beside the
+            # opening have green gaps between them, the ledge is one solid strip
+            m = mask[ys.min():ys.max() + 1, xs.min():xs.max() + 1].astype(bool)
+            def run(r):
+                d = np.diff(np.concatenate([[0], r.astype(np.int8), [0]]))
+                return int((np.nonzero(d == -1)[0] - np.nonzero(d == 1)[0]).max()) if r.any() else 0
+            wid = np.array([run(r) for r in m])
+            low = np.arange(len(wid)) >= len(wid) // 2
+            extra['cy'] = round(float(np.nonzero(low & (wid >= .95 * wid[low].max()))[0].min() / len(wid)), 3)
+        for density in (1, HD):
+            im = shrink(rgb, mask.astype(bool), width * density / (xs.max() + 1 - xs.min()))
+            im[..., 3] = np.where(im[..., 3] > 110, 255, 0)
+            key = name if density == 1 else f'{name}@{density}x'
+            Image.fromarray(im, 'RGBA').save(os.path.join(out, key + '.png'))
+            h, w = im.shape[:2]
+            meta[key] = {'w': w, 'h': h, 'frames': 1, 'ax': 0, 'ay': h - 1, 'density': density, **extra}
+            print(key, 'scenery', f'{w}x{h}', extra or '')
     json.dump(meta, open(os.path.join(out, 'sprites.json'), 'w'), indent=1)
 
 

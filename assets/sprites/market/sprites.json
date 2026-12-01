@@ -350,5 +350,105 @@
   "ax": 36,
   "ay": 52,
   "density": 4
+ },
+ "raft": {
+  "w": 70,
+  "h": 42,
+  "frames": 1,
+  "ax": 0,
+  "ay": 41,
+  "density": 1
+ },
+ "raft@4x": {
+  "w": 280,
+  "h": 170,
+  "frames": 1,
+  "ax": 0,
+  "ay": 169,
+  "density": 4
+ },
+ "house_read": {
+  "w": 84,
+  "h": 60,
+  "frames": 1,
+  "ax": 0,
+  "ay": 59,
+  "density": 1
+ },
+ "house_read@4x": {
+  "w": 336,
+  "h": 238,
+  "frames": 1,
+  "ax": 0,
+  "ay": 237,
+  "density": 4
+ },
+ "house_perm": {
+  "w": 84,
+  "h": 56,
+  "frames": 1,
+  "ax": 0,
+  "ay": 55,
+  "density": 1
+ },
+ "house_perm@4x": {
+  "w": 336,
+  "h": 223,
+  "frames": 1,
+  "ax": 0,
+  "ay": 222,
+  "density": 4
+ },
+ "house_web": {
+  "w": 86,
+  "h": 65,
+  "frames": 1,
+  "ax": 0,
+  "ay": 64,
+  "density": 1
+ },
+ "house_web@4x": {
+  "w": 344,
+  "h": 262,
+  "frames": 1,
+  "ax": 0,
+  "ay": 261,
+  "density": 4
+ },
+ "stall_red": {
+  "w": 62,
+  "h": 45,
+  "frames": 1,
+  "ax": 0,
+  "ay": 44,
+  "density": 1,
+  "cy": 0.737
+ },
+ "stall_red@4x": {
+  "w": 248,
+  "h": 178,
+  "frames": 1,
+  "ax": 0,
+  "ay": 177,
+  "density": 4,
+  "cy": 0.737
+ },
+ "stall_blue": {
+  "w": 44,
+  "h": 36,
+  "frames": 1,
+  "ax": 0,
+  "ay": 35,
+  "density": 1,
+  "cy": 0.719
+ },
+ "stall_blue@4x": {
+  "w": 176,
+  "h": 144,
+  "frames": 1,
+  "ax": 0,
+  "ay": 143,
+  "density": 4,
+  "cy": 0.719
  }
 }

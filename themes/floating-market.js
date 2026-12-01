@@ -60,6 +60,7 @@
     R(c, x - 4, y - 32, 10, 2, '#7a2a1a'); R(c, x - 2, y - 34, 6, 2, '#7a2a1a');
   }
   function stall(c, x, y, w, cols, th) {
+    if (th.drawStall && th.drawStall(c, x, y, w, cols)) return;   // an HD style may bring its own stall picture
     // posts, counter of fruit, striped scalloped awning
     R(c, x + 1, y + 8, 2, 40, '#5a3518'); R(c, x + w - 3, y + 8, 2, 40, '#5a3518');
     R(c, x + 3, y + 14, w - 6, 18, '#5c3a22'); for (let i = 0; i < 3; i++) R(c, x + 4, y + 18 + i * 6, w - 8, 1, '#7a4a26');
@@ -199,22 +200,23 @@
       for (let x = 6; x < 400; x += 18) { R(c, x, 64, 4, 14, '#6e4a28'); R(c, x, 64, 4, 1, '#a8784a'); R(c, x + 1, 77, 2, 2, 'rgba(10,50,50,.3)'); }
       R(c, 0, 66, 400, 1, '#5a3518');
       // houses on the top bank
-      thaiHouse(c, 26, 6, 86, 48, { roof: '#c0452e', roofDark: '#9a3420', awning: '#e8553f', inside: (g, x, y, w, h) => {
+      if (!(this.drawPic && this.drawPic(c, 'house_read', 69, 58))) thaiHouse(c, 26, 6, 86, 48, { roof: '#c0452e', roofDark: '#9a3420', awning: '#e8553f', inside: (g, x, y, w, h) => {
         for (const sx of [x, x + w - 22]) { R(g, sx, y, 22, h, '#5c3a22'); for (let yy = y + 1; yy < y + h - 2; yy += 6) { R(g, sx + 1, yy + 5, 20, 1, '#7a4a26'); for (let bx = sx + 2; bx < sx + 20; bx += 2) R(g, bx, yy + (rnd() < .3 ? 1 : 0), 1, 5 - (rnd() < .3 ? 1 : 0), FLAG[Math.floor(rnd() * 5)]); } }
         R(g, x + 30, y + h - 9, 12, 8, '#2a2a30'); R(g, x + 31, y + h - 8, 10, 5, '#3a5a4a'); R(g, x + 33, y + h - 7, 5, 1, '#f6efe0');
       } }, this);
-      thaiHouse(c, 158, 4, 84, 50, { roof: '#2f5f9a', roofDark: '#234a7a', inside: (g, x, y, w, h) => {
+      if (!(this.drawPic && this.drawPic(c, 'house_perm', 200, 60))) thaiHouse(c, 158, 4, 84, 50, { roof: '#2f5f9a', roofDark: '#234a7a', inside: (g, x, y, w, h) => {
         for (const [bx, cols] of [[x + 2, ['#f4d35e', '#e8553f', '#3a7bd5']], [x + w - 20, ['#7fc35a', '#ff9ad5', '#f2a03a']]]) {
           R(g, bx, y + 1, 18, h - 4, '#f6efe0'); R(g, bx, y + 1, 18, 1, '#a8703f');
           for (let k = 0; k < 4; k++) R(g, bx + 2 + (k % 2) * 8, y + 3 + Math.floor(k / 2) * 7, 6, 5, cols[k % 3]);
         }
       } }, this);
-      thaiHouse(c, 286, 6, 100, 48, { roof: '#c0452e', roofDark: '#9a3420', awning: '#f4d35e', inside: (g, x, y, w, h) => {
+      const webPic = this.drawPic && this.drawPic(c, 'house_web', 336, 59);   // the HD picture has its own antenna
+      if (!webPic) thaiHouse(c, 286, 6, 100, 48, { roof: '#c0452e', roofDark: '#9a3420', awning: '#f4d35e', inside: (g, x, y, w, h) => {
         R(g, x + 3, y + 3, 14, 10, '#6e4a28'); R(g, x + 5, y + 5, 6, 6, '#2a2a30'); R(g, x + 12, y + 5, 3, 2, '#e8553f'); R(g, x + 12, y + 9, 3, 1, '#9aa3aa');
         for (const [bx, by] of [[x + 26, y + h - 8], [x + 36, y + h - 8], [x + 31, y + h - 14], [x + 60, y + h - 8], [x + 70, y + h - 8]]) { R(g, bx, by, 9, 7, '#c9a35a'); R(g, bx, by, 9, 1, '#e4c47e'); R(g, bx + 4, by, 1, 7, '#8a6238'); }
         PX.ellipse(g, x + 52, y + 6, 4, 4, '#e8553f'); PX.ellipse(g, x + 52, y + 6, 2, 2, '#3b2414'); R(g, x + 49, y + 5, 2, 2, '#ffffff'); R(g, x + 54, y + 5, 2, 2, '#ffffff');
       } }, this);
-      R(c, 372, 0, 2, 10, '#555'); R(c, 368, 3, 10, 1, '#555'); R(c, 366, 1, 4, 3, '#9aa3aa');
+      if (!webPic) { R(c, 372, 0, 2, 10, '#555'); R(c, 368, 3, 10, 1, '#555'); R(c, 366, 1, 4, 3, '#9aa3aa'); }
       // lead's desk in front of the centre house is drawn in drawLead; potted palms and flowers along the top walk
       for (const x of [140, 258]) potPalm(c, x, 66);
       for (const x of [14, 120, 150, 250, 280, 394]) flowers(c, x, 60, rnd);
@@ -237,18 +239,20 @@
       // ── waiting raft: bamboo deck, thatched hut, cushions and coconuts; two empty boats tied alongside
       const { x: rx, y: ry, w: rw, h: rh } = RAFT;
       PX.ellipse(c, rx + rw / 2, ry + rh + 1, rw / 2 + 4, 4, 'rgba(10,50,50,.3)');
-      for (let i = 0; i < rh; i += 3) { R(c, rx, ry + i, rw, 3, i % 6 ? '#d8b46a' : '#c9a35a'); R(c, rx, ry + i + 2, rw, 1, '#a8843f'); for (let x = rx + 7; x < rx + rw; x += 14) R(c, x, ry + i, 1, 2, '#a8843f'); }
-      R(c, rx - 1, ry + rh, rw + 2, 2, '#6e5a2a');
-      for (const lx of [rx + 2, rx + rw - 4]) R(c, lx, ry + 1, 2, rh - 1, '#8a6238');
-      // hut at the back-left of the raft
-      for (const px of [rx + 3, rx + 30]) R(c, px, ry - 12, 2, 14, '#6e4a28');
-      for (let i = 0; i < 9; i++) { const ins = 9 - i; R(c, rx - 1 + ins, ry - 22 + i, 37 - ins * 2, 1, i % 2 ? '#c9a35a' : '#e4c47e'); }
-      R(c, rx - 2, ry - 13, 39, 2, '#a8843f'); for (let x = rx - 2; x < rx + 37; x += 2) R(c, x, ry - 11, 1, 1 + (x % 4 === 0), '#a8843f');
-      R(c, rx + 6, ry - 6, 22, 6, '#e8553f'); R(c, rx + 6, ry - 6, 22, 1, '#ff7a6a'); R(c, rx + 16, ry - 6, 1, 6, '#f4d35e');
-      R(c, rx + 42, ry + 6, 10, 4, '#6e4224'); R(c, rx + 42, ry + 5, 10, 1, '#a8703f');
-      for (const cx of [rx + 44, rx + 49]) { PX.ellipse(c, cx, ry + 4, 2, 2, '#7a9a3a'); R(c, cx, ry + 1, 1, 2, '#f6efe0'); }
-      R(c, rx + 36, ry - 14, 1, 16, '#3b2414'); R(c, rx + 34, ry - 18, 5, 5, '#ff8a3a'); R(c, rx + 35, ry - 17, 3, 3, '#ffd77a'); this.lanterns.push([rx + 36, ry - 15]);
-      potPalm(c, rx + 56, ry + 8);
+      if (!(this.drawRaft && this.drawRaft(c, RAFT))) {   // an HD style may bring its own raft picture
+        for (let i = 0; i < rh; i += 3) { R(c, rx, ry + i, rw, 3, i % 6 ? '#d8b46a' : '#c9a35a'); R(c, rx, ry + i + 2, rw, 1, '#a8843f'); for (let x = rx + 7; x < rx + rw; x += 14) R(c, x, ry + i, 1, 2, '#a8843f'); }
+        R(c, rx - 1, ry + rh, rw + 2, 2, '#6e5a2a');
+        for (const lx of [rx + 2, rx + rw - 4]) R(c, lx, ry + 1, 2, rh - 1, '#8a6238');
+        // hut at the back-left of the raft
+        for (const px of [rx + 3, rx + 30]) R(c, px, ry - 12, 2, 14, '#6e4a28');
+        for (let i = 0; i < 9; i++) { const ins = 9 - i; R(c, rx - 1 + ins, ry - 22 + i, 37 - ins * 2, 1, i % 2 ? '#c9a35a' : '#e4c47e'); }
+        R(c, rx - 2, ry - 13, 39, 2, '#a8843f'); for (let x = rx - 2; x < rx + 37; x += 2) R(c, x, ry - 11, 1, 1 + (x % 4 === 0), '#a8843f');
+        R(c, rx + 6, ry - 6, 22, 6, '#e8553f'); R(c, rx + 6, ry - 6, 22, 1, '#ff7a6a'); R(c, rx + 16, ry - 6, 1, 6, '#f4d35e');
+        R(c, rx + 42, ry + 6, 10, 4, '#6e4224'); R(c, rx + 42, ry + 5, 10, 1, '#a8703f');
+        for (const cx of [rx + 44, rx + 49]) { PX.ellipse(c, cx, ry + 4, 2, 2, '#7a9a3a'); R(c, cx, ry + 1, 1, 2, '#f6efe0'); }
+        R(c, rx + 36, ry - 14, 1, 16, '#3b2414'); R(c, rx + 34, ry - 18, 5, 5, '#ff8a3a'); R(c, rx + 35, ry - 17, 3, 3, '#ffd77a'); this.lanterns.push([rx + 36, ry - 15]);
+        potPalm(c, rx + 56, ry + 8);
+      }
       for (const [bx, by] of [[rx + rw + 14, ry + 6], [rx + rw + 14, ry + 18]]) { emptyBoat(c, bx, by, 20); R(c, rx + rw, by - 1, 4, 1, '#d8b46a'); }
 
       // ── dispatch dock on the right
@@ -303,7 +307,7 @@
       [[32, 184, '#e8553f'], [316, 190, '#3a7bd5'], [368, 186, '#2f9a57']].forEach(([x, y, col], i) => this.drawStallVendor
         ? this.drawStallVendor(c, x, y, col, i, t)
         : vendor(c, { x, y, id: 50 + i, color: col, isSub: false, mode: 'work', flip: i === 2 }, 0, t + i * .4, false));
-      for (const [x, cy, w] of this.stallFronts) { R(c, x, cy, w, 12, '#8a5630'); R(c, x, cy, w, 3, '#b07a44'); for (let i = x + 3; i < x + w; i += 6) R(c, i, cy + 4, 1, 8, '#6e4224'); for (let k = 0; k < w - 6; k += 5) PX.ellipse(c, x + 5 + k, cy - 1, 2, 2, FRUIT[(k / 5) % 5]); }
+      for (const f of this.stallFronts) if (!(this.drawCounter && this.drawCounter(c, f))) { const [x, cy, w] = f; R(c, x, cy, w, 12, '#8a5630'); R(c, x, cy, w, 3, '#b07a44'); for (let i = x + 3; i < x + w; i += 6) R(c, i, cy + 4, 1, 8, '#6e4224'); for (let k = 0; k < w - 6; k += 5) PX.ellipse(c, x + 5 + k, cy - 1, 2, 2, FRUIT[(k / 5) % 5]); }
     },
     drawWeather(c, t) {
       // sun sparkles drifting along the canal
