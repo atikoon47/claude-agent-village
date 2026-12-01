@@ -75,6 +75,7 @@ THEMES = {
         '': ('elf', {                                # the elves (agents); tunic recoloured per agent
             'idle': ('idle.webp', None),
             'walk': ('walk.png', None),        # two 3-frame rows from Gemini, stacked into one image
+            'work': ('work.webp', None),       # hammering a toy train: raised, halfway, hit
         }),
     },
 }
