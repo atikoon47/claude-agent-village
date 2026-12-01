@@ -71,6 +71,12 @@ THEMES = {
             'boat_ask': ('boat_ask.webp', None, .65),
         }),
     },
+    'christmas': {
+        '': ('elf', {                                # the elves (agents); tunic recoloured per agent
+            'idle': ('idle.webp', None),
+            'walk': ('walk.png', None),        # two 3-frame rows from Gemini, stacked into one image
+        }),
+    },
 }
 
 # theme -> scenery: {name: (source file in <theme>/src/scene, width in world px, options...)}. One still image
