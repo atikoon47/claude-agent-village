@@ -414,5 +414,41 @@
   "ax": 0,
   "ay": 261,
   "density": 4
+ },
+ "stall_red": {
+  "w": 62,
+  "h": 45,
+  "frames": 1,
+  "ax": 0,
+  "ay": 44,
+  "density": 1,
+  "cy": 0.737
+ },
+ "stall_red@4x": {
+  "w": 248,
+  "h": 178,
+  "frames": 1,
+  "ax": 0,
+  "ay": 177,
+  "density": 4,
+  "cy": 0.737
+ },
+ "stall_blue": {
+  "w": 44,
+  "h": 36,
+  "frames": 1,
+  "ax": 0,
+  "ay": 35,
+  "density": 1,
+  "cy": 0.719
+ },
+ "stall_blue@4x": {
+  "w": 176,
+  "h": 144,
+  "frames": 1,
+  "ax": 0,
+  "ay": 143,
+  "density": 4,
+  "cy": 0.719
  }
 }

@@ -60,6 +60,7 @@
     R(c, x - 4, y - 32, 10, 2, '#7a2a1a'); R(c, x - 2, y - 34, 6, 2, '#7a2a1a');
   }
   function stall(c, x, y, w, cols, th) {
+    if (th.drawStall && th.drawStall(c, x, y, w, cols)) return;   // an HD style may bring its own stall picture
     // posts, counter of fruit, striped scalloped awning
     R(c, x + 1, y + 8, 2, 40, '#5a3518'); R(c, x + w - 3, y + 8, 2, 40, '#5a3518');
     R(c, x + 3, y + 14, w - 6, 18, '#5c3a22'); for (let i = 0; i < 3; i++) R(c, x + 4, y + 18 + i * 6, w - 8, 1, '#7a4a26');
@@ -306,7 +307,7 @@
       [[32, 184, '#e8553f'], [316, 190, '#3a7bd5'], [368, 186, '#2f9a57']].forEach(([x, y, col], i) => this.drawStallVendor
         ? this.drawStallVendor(c, x, y, col, i, t)
         : vendor(c, { x, y, id: 50 + i, color: col, isSub: false, mode: 'work', flip: i === 2 }, 0, t + i * .4, false));
-      for (const [x, cy, w] of this.stallFronts) { R(c, x, cy, w, 12, '#8a5630'); R(c, x, cy, w, 3, '#b07a44'); for (let i = x + 3; i < x + w; i += 6) R(c, i, cy + 4, 1, 8, '#6e4224'); for (let k = 0; k < w - 6; k += 5) PX.ellipse(c, x + 5 + k, cy - 1, 2, 2, FRUIT[(k / 5) % 5]); }
+      for (const f of this.stallFronts) if (!(this.drawCounter && this.drawCounter(c, f))) { const [x, cy, w] = f; R(c, x, cy, w, 12, '#8a5630'); R(c, x, cy, w, 3, '#b07a44'); for (let i = x + 3; i < x + w; i += 6) R(c, i, cy + 4, 1, 8, '#6e4224'); for (let k = 0; k < w - 6; k += 5) PX.ellipse(c, x + 5 + k, cy - 1, 2, 2, FRUIT[(k / 5) % 5]); }
     },
     drawWeather(c, t) {
       // sun sparkles drifting along the canal

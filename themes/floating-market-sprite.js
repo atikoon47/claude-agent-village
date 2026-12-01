@@ -46,6 +46,25 @@
     this.lanterns.push([p.x + 10.5, p.y + 18]);   // the paper lantern under the hut roof
     return true;
   }
+  // a fruit stall picture in place of the drawn stall at x..x+w whose awning top is y: its counter top lands where
+  // the drawn one's was (y + 34), so the vendor behind it stands in the same place. Remembered in stallFronts so
+  // drawCounter can put the counter back over the vendor every frame.
+  function drawStall(c, x, y, w, cols) {
+    const name = cols[0] === '#3a7bd5' ? 'stall_blue' : 'stall_red', s = SHEETS[name]; if (!s) return false;
+    const cy = y + 34, h = s.h / s.density, p = { name, cx: x + w / 2, bottom: cy + (1 - s.cy) * h };
+    drawPic(c, name, p.cx, p.bottom);
+    // the vendor is cut off at the top of the fruit piled on the counter (~11% of the picture above the ledge),
+    // so the fruit shows in front of her
+    this.stallFronts.push([x, cy - .11 * h, w, p]);
+    return true;
+  }
+  // the counter part of a stall picture (from its top edge down), drawn over the vendor standing behind it
+  function drawCounter(c, [, , , p]) {
+    const s = p && SHEETS[c.getTransform().a > 1.5 ? p.name + '@4x' : p.name]; if (!s) return false;
+    const d = s.density, sy = Math.floor(s.cy * s.h);
+    c.drawImage(s.img, 0, sy, s.w, s.h - sy, p.cx - s.w / d / 2, p.bottom - (s.h - sy) / d, s.w / d, (s.h - sy) / d);
+    return true;
+  }
   // a scenery picture (tools/build-sprites.py SCENERY) with its bottom at world y; x is its centre, or its left
   // edge with ax = 0. The 4x copy on the high-res static layer, the 1x one on the low-res copy (minimap).
   // Returns where it went (its top-left), or null until it has loaded.
@@ -147,6 +166,8 @@
     drawRipples: hd ? drawRipples : undefined,
     drawRaft: hd ? drawRaft : undefined,
     drawPic: hd ? drawPic : undefined,
+    drawStall: hd ? drawStall : undefined,
+    drawCounter: hd ? drawCounter : undefined,
 
     drawChar(c, a, frame, t) {
       const inBoat = a.walking || !onRaft(a.x, a.y);
