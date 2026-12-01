@@ -203,7 +203,7 @@
         for (const sx of [x, x + w - 22]) { R(g, sx, y, 22, h, '#5c3a22'); for (let yy = y + 1; yy < y + h - 2; yy += 6) { R(g, sx + 1, yy + 5, 20, 1, '#7a4a26'); for (let bx = sx + 2; bx < sx + 20; bx += 2) R(g, bx, yy + (rnd() < .3 ? 1 : 0), 1, 5 - (rnd() < .3 ? 1 : 0), FLAG[Math.floor(rnd() * 5)]); } }
         R(g, x + 30, y + h - 9, 12, 8, '#2a2a30'); R(g, x + 31, y + h - 8, 10, 5, '#3a5a4a'); R(g, x + 33, y + h - 7, 5, 1, '#f6efe0');
       } }, this);
-      thaiHouse(c, 158, 4, 84, 50, { roof: '#2f5f9a', roofDark: '#234a7a', inside: (g, x, y, w, h) => {
+      if (!(this.drawPic && this.drawPic(c, 'house_perm', 200, 60))) thaiHouse(c, 158, 4, 84, 50, { roof: '#2f5f9a', roofDark: '#234a7a', inside: (g, x, y, w, h) => {
         for (const [bx, cols] of [[x + 2, ['#f4d35e', '#e8553f', '#3a7bd5']], [x + w - 20, ['#7fc35a', '#ff9ad5', '#f2a03a']]]) {
           R(g, bx, y + 1, 18, h - 4, '#f6efe0'); R(g, bx, y + 1, 18, 1, '#a8703f');
           for (let k = 0; k < 4; k++) R(g, bx + 2 + (k % 2) * 8, y + 3 + Math.floor(k / 2) * 7, 6, 5, cols[k % 3]);

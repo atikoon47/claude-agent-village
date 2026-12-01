@@ -382,5 +382,21 @@
   "ax": 0,
   "ay": 237,
   "density": 4
+ },
+ "house_perm": {
+  "w": 84,
+  "h": 56,
+  "frames": 1,
+  "ax": 0,
+  "ay": 55,
+  "density": 1
+ },
+ "house_perm@4x": {
+  "w": 336,
+  "h": 223,
+  "frames": 1,
+  "ax": 0,
+  "ay": 222,
+  "density": 4
  }
 }
