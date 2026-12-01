@@ -398,5 +398,21 @@
   "ax": 0,
   "ay": 222,
   "density": 4
+ },
+ "house_web": {
+  "w": 86,
+  "h": 65,
+  "frames": 1,
+  "ax": 0,
+  "ay": 64,
+  "density": 1
+ },
+ "house_web@4x": {
+  "w": 344,
+  "h": 262,
+  "frames": 1,
+  "ax": 0,
+  "ay": 261,
+  "density": 4
  }
 }

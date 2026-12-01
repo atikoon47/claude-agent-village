@@ -209,12 +209,13 @@
           for (let k = 0; k < 4; k++) R(g, bx + 2 + (k % 2) * 8, y + 3 + Math.floor(k / 2) * 7, 6, 5, cols[k % 3]);
         }
       } }, this);
-      thaiHouse(c, 286, 6, 100, 48, { roof: '#c0452e', roofDark: '#9a3420', awning: '#f4d35e', inside: (g, x, y, w, h) => {
+      const webPic = this.drawPic && this.drawPic(c, 'house_web', 336, 59);   // the HD picture has its own antenna
+      if (!webPic) thaiHouse(c, 286, 6, 100, 48, { roof: '#c0452e', roofDark: '#9a3420', awning: '#f4d35e', inside: (g, x, y, w, h) => {
         R(g, x + 3, y + 3, 14, 10, '#6e4a28'); R(g, x + 5, y + 5, 6, 6, '#2a2a30'); R(g, x + 12, y + 5, 3, 2, '#e8553f'); R(g, x + 12, y + 9, 3, 1, '#9aa3aa');
         for (const [bx, by] of [[x + 26, y + h - 8], [x + 36, y + h - 8], [x + 31, y + h - 14], [x + 60, y + h - 8], [x + 70, y + h - 8]]) { R(g, bx, by, 9, 7, '#c9a35a'); R(g, bx, by, 9, 1, '#e4c47e'); R(g, bx + 4, by, 1, 7, '#8a6238'); }
         PX.ellipse(g, x + 52, y + 6, 4, 4, '#e8553f'); PX.ellipse(g, x + 52, y + 6, 2, 2, '#3b2414'); R(g, x + 49, y + 5, 2, 2, '#ffffff'); R(g, x + 54, y + 5, 2, 2, '#ffffff');
       } }, this);
-      R(c, 372, 0, 2, 10, '#555'); R(c, 368, 3, 10, 1, '#555'); R(c, 366, 1, 4, 3, '#9aa3aa');
+      if (!webPic) { R(c, 372, 0, 2, 10, '#555'); R(c, 368, 3, 10, 1, '#555'); R(c, 366, 1, 4, 3, '#9aa3aa'); }
       // lead's desk in front of the centre house is drawn in drawLead; potted palms and flowers along the top walk
       for (const x of [140, 258]) potPalm(c, x, 66);
       for (const x of [14, 120, 150, 250, 280, 394]) flowers(c, x, 60, rnd);
