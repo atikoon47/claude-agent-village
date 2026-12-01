@@ -65,6 +65,18 @@
     c.drawImage(s.img, 0, sy, s.w, s.h - sy, p.cx - s.w / d / 2, p.bottom - (s.h - sy) / d, s.w / d, (s.h - sy) / d);
     return true;
   }
+  // the jungle bank picture repeated across the top of the scene, every other copy mirrored so the edges meet
+  // seamlessly; h: where the top boardwalk starts
+  function drawBank(c, h) {
+    const s = SHEETS[c.getTransform().a > 1.5 ? 'bank@4x' : 'bank']; if (!s) return false;
+    const w = s.w / s.h * h;
+    for (let i = 0; i * w < 400; i++) {
+      c.save(); c.translate(i % 2 ? (i + 1) * w : i * w, 0); if (i % 2) c.scale(-1, 1);
+      c.drawImage(s.img, 0, 0, w + .3, h);   // a hair of overlap: no seam line between copies
+      c.restore();
+    }
+    return true;
+  }
   // a scenery picture (tools/build-sprites.py SCENERY) with its bottom at world y; x is its centre, or its left
   // edge with ax = 0. The 4x copy on the high-res static layer, the 1x one on the low-res copy (minimap).
   // Returns where it went (its top-left), or null until it has loaded.
@@ -166,6 +178,7 @@
     drawRipples: hd ? drawRipples : undefined,
     drawRaft: hd ? drawRaft : undefined,
     drawPic: hd ? drawPic : undefined,
+    drawBank: hd ? drawBank : undefined,
     drawStall: hd ? drawStall : undefined,
     drawCounter: hd ? drawCounter : undefined,
 

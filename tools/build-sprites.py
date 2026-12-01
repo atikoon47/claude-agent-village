@@ -73,10 +73,13 @@ THEMES = {
     },
 }
 
-# theme -> scenery: {name: (source file in <theme>/src/scene, width in world px, optional 'counter')}. One still
-# image each, drawn by the theme's HD style in place of its code-drawn version; full colour (no palette), alpha
-# snapped on/off. 'counter': a stall; finds the counter's top edge (stored as cy, 0-1 down the picture) so the
-# game can redraw the counter over the vendor standing behind it.
+# theme -> scenery: {name: (source file in <theme>/src/scene, width in world px, options...)}. One still image
+# each, drawn by the theme's HD style in place of its code-drawn version; full colour (no palette), alpha snapped
+# on/off. Options:
+#   'counter'   a stall: finds the counter's top edge (stored as cy, 0-1 down the picture) so the game can redraw
+#               the counter over the vendor standing behind it
+#   'opaque'    a full-bleed picture (backdrop, texture): no green keying, nothing transparent
+#   (x0, x1)    keep only these source columns (e.g. trim the edges of a backdrop that gets repeated)
 SCENERY = {
     'market': {
         'raft': ('raft.webp', 70),       # the waiting raft (แพพักรองาน): deck 68 wide in the world
@@ -88,6 +91,8 @@ SCENERY = {
         'fruit_boat': ('fruit_boat.png', 54),    # the fruit boat moored on the left
         'dock': ('dock.webp', 65),               # the dispatch dock (ท่าเรือส่งงาน); runs off the right edge
         'carrier': ('carrier.png', 64),          # the long-tail cargo boat; the game adds the parcels
+        # the jungle and earth on the top bank, repeated (mirrored) across; edges trimmed of the corner bushes
+        'bank': ('bank.webp', 92, 'opaque', (220, 1370)),
     },
 }
 
@@ -228,6 +233,11 @@ def build_theme(theme, characters):
         build(strips, HD, 128, meta, out, shirt_kind, recolor)
     for name, (f, width, *kind) in SCENERY.get(theme, {}).items():
         rgb, mask = load(os.path.join(src, 'scene', f))
+        if 'opaque' in kind:
+            rgb = np.array(Image.open(os.path.join(src, 'scene', f)).convert('RGB'))
+            mask = np.ones(rgb.shape[:2], np.uint8)
+        crop = next((k for k in kind if isinstance(k, tuple)), None)
+        if crop: mask[:, :crop[0]] = 0; mask[:, crop[1]:] = 0
         ys, xs = np.nonzero(mask)
         extra = {}
         if 'counter' in kind:

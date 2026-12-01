@@ -179,9 +179,12 @@
       const rnd = PX.rng(1983);
       this.lanterns = []; this.stallFronts = [];
       // top bank: jungle behind, packed earth in front
-      R(c, 0, 0, 400, WATER_TOP, '#9c7a4a'); PX.speckle(c, 0, 20, 400, 40, ['#8a6a3e', '#ad8a58'], .05, rnd);
-      for (let x = -6; x < 410; x += 9) bush(c, x, 10 + Math.floor(rnd() * 8), 1.4 + rnd() * .5);
-      for (const [x, h] of [[8, 34], [130, 30], [150, 24], [258, 28], [272, 32], [392, 34]]) palm(c, x, 50, h);
+      R(c, 0, 0, 400, WATER_TOP, '#9c7a4a');
+      if (!(this.drawBank && this.drawBank(c, 54))) {   // an HD style may bring its own picture of the bank
+        PX.speckle(c, 0, 20, 400, 40, ['#8a6a3e', '#ad8a58'], .05, rnd);
+        for (let x = -6; x < 410; x += 9) bush(c, x, 10 + Math.floor(rnd() * 8), 1.4 + rnd() * .5);
+        for (const [x, h] of [[8, 34], [130, 30], [150, 24], [258, 28], [272, 32], [392, 34]]) palm(c, x, 50, h);
+      }
       // bottom boardwalk area + a strip of canal at the very bottom
       R(c, 0, WATER_BOT, 400, 240 - WATER_BOT, '#b08050');
       for (let y = WATER_BOT; y < 232; y += 6) { R(c, 0, y, 400, 1, '#93683e'); for (let x = (y / 6 % 2) * 20; x < 400; x += 40) R(c, x, y, 1, 6, '#93683e'); }
