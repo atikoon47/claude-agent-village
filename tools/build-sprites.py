@@ -76,6 +76,7 @@ THEMES = {
             'idle': ('idle.webp', None),
             'walk': ('walk.png', None),        # two 3-frame rows from Gemini, stacked into one image
             'work': ('work.webp', None),       # hammering a toy train: raised, halfway, hit
+            'ask': ('ask.png', None),          # waving a sealed letter at Santa (faces right; flipped in code), 2 rows stacked
         }),
     },
 }
