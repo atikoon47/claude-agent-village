@@ -63,6 +63,12 @@ THEMES = {
             # wrapping fruit in a banana leaf: two 3-frame rows from Gemini, stacked into one image. The boat is
             # drawn ~18% long next to the head, so scaled to match the idle boat's hull
             'boat_work': ('boat_work.png', None, .53),
+            # a fruit rolls off, they catch it, hug it, put it back sheepishly: two 3-frame rows stacked;
+            # sized to match the idle boat's hull
+            'boat_error': ('boat_error.png', None, .65),
+            # waiting for approval: holds up an order slip, raises it, waves it (one row of 3; the second row
+            # came back with the boat at another angle). Sized to match the idle boat's hull
+            'boat_ask': ('boat_ask.webp', None, .65),
         }),
     },
 }
