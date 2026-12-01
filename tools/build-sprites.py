@@ -86,6 +86,7 @@ SCENERY = {
         'stall_red': ('stall_red.png', 62, 'counter'),    # fruit stalls on the bottom bank (awning overhangs)
         'stall_blue': ('stall_blue.webp', 44, 'counter'),
         'fruit_boat': ('fruit_boat.png', 54),    # the fruit boat moored on the left
+        'dock': ('dock.webp', 65),               # the dispatch dock (ท่าเรือส่งงาน); runs off the right edge
     },
 }
 

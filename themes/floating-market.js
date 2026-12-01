@@ -257,13 +257,18 @@
       }
       for (const [bx, by] of [[rx + rw + 14, ry + 6], [rx + rw + 14, ry + 18]]) { emptyBoat(c, bx, by, 20); R(c, rx + rw, by - 1, 4, 1, '#d8b46a'); }
 
-      // ── dispatch dock on the right
-      R(c, 352, 96, 48, 56, '#a8784a'); for (let y = 98; y < 152; y += 4) R(c, 352, y, 48, 1, '#8a5e36');
-      R(c, 352, 96, 48, 1, '#c99a64'); R(c, 352, 151, 48, 2, '#5a3518');
-      for (const [px, py] of [[352, 150], [352, 120], [352, 98]]) { R(c, px - 2, py - 4, 4, 10, '#6e4a28'); R(c, px - 2, py - 4, 4, 1, '#a8784a'); }
-      lamp(c, 362, 116); this.lamps = [[362, 116]];
-      R(c, 380, 138, 9, 7, '#c9a35a'); R(c, 380, 138, 9, 1, '#e4c47e'); R(c, 390, 140, 7, 5, '#4f9a3f'); R(c, 392, 140, 1, 5, '#e4c47e');
-      R(c, 392, 100, 1, 12, '#6e4a28'); R(c, 393, 100, 6, 4, '#ff9ad5');
+      // ── dispatch dock on the right (an HD picture: deck from y 96, with its own lantern)
+      this.lamps = [];
+      const dock = this.drawPic && this.drawPic(c, 'dock', 342, 144, 0);
+      if (dock) this.lanterns.push([dock.x + 12, dock.y + 1]);
+      else {
+        R(c, 352, 96, 48, 56, '#a8784a'); for (let y = 98; y < 152; y += 4) R(c, 352, y, 48, 1, '#8a5e36');
+        R(c, 352, 96, 48, 1, '#c99a64'); R(c, 352, 151, 48, 2, '#5a3518');
+        for (const [px, py] of [[352, 150], [352, 120], [352, 98]]) { R(c, px - 2, py - 4, 4, 10, '#6e4a28'); R(c, px - 2, py - 4, 4, 1, '#a8784a'); }
+        lamp(c, 362, 116); this.lamps.push([362, 116]);
+        R(c, 380, 138, 9, 7, '#c9a35a'); R(c, 380, 138, 9, 1, '#e4c47e'); R(c, 390, 140, 7, 5, '#4f9a3f'); R(c, 392, 140, 1, 5, '#e4c47e');
+        R(c, 392, 100, 1, 12, '#6e4a28'); R(c, 393, 100, 6, 4, '#ff9ad5');
+      }
 
       // ── bottom boardwalk: rail posts at the water edge, stalls, lamps, centre pier
       for (let x = 4; x < 400; x += 18) if (x > 64 && x < 290) { R(c, x, 166, 4, 12, '#6e4a28'); R(c, x, 166, 4, 1, '#a8784a'); }

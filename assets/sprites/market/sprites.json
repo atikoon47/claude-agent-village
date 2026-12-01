@@ -466,5 +466,21 @@
   "ax": 0,
   "ay": 77,
   "density": 4
+ },
+ "dock": {
+  "w": 65,
+  "h": 56,
+  "frames": 1,
+  "ax": 0,
+  "ay": 55,
+  "density": 1
+ },
+ "dock@4x": {
+  "w": 260,
+  "h": 225,
+  "frames": 1,
+  "ax": 0,
+  "ay": 224,
+  "density": 4
  }
 }
