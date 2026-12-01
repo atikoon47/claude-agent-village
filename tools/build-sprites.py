@@ -73,6 +73,14 @@ THEMES = {
     },
 }
 
+# theme -> scenery: {name: (source file in <theme>/src/scene, width in world px)}. One still image each, drawn by
+# the theme's HD style in place of its code-drawn version; full colour (no palette), alpha snapped on/off.
+SCENERY = {
+    'market': {
+        'raft': ('raft.webp', 70),       # the waiting raft (แพพักรองาน): deck 68 wide in the world
+    },
+}
+
 
 def load(path):
     a = np.array(Image.open(path).convert('RGB')).astype(np.int32)
@@ -208,6 +216,17 @@ def build_theme(theme, characters):
             strips[prefix + name] = (rgb, fr, k)
         build(strips, 1, 28, meta, out, shirt_kind, recolor)
         build(strips, HD, 128, meta, out, shirt_kind, recolor)
+    for name, (f, width) in SCENERY.get(theme, {}).items():
+        rgb, mask = load(os.path.join(src, 'scene', f))
+        ys, xs = np.nonzero(mask)
+        for density in (1, HD):
+            im = shrink(rgb, mask.astype(bool), width * density / (xs.max() + 1 - xs.min()))
+            im[..., 3] = np.where(im[..., 3] > 110, 255, 0)
+            key = name if density == 1 else f'{name}@{density}x'
+            Image.fromarray(im, 'RGBA').save(os.path.join(out, key + '.png'))
+            h, w = im.shape[:2]
+            meta[key] = {'w': w, 'h': h, 'frames': 1, 'ax': 0, 'ay': h - 1, 'density': density}
+            print(key, 'scenery', f'{w}x{h}')
     json.dump(meta, open(os.path.join(out, 'sprites.json'), 'w'), indent=1)
 
 

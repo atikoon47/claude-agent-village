@@ -24,6 +24,8 @@
     shctx.setTransform(hd.width / W, 0, 0, hd.height / H, 0, 0); shctx.imageSmoothingEnabled = false;
     theme.drawStatic(shctx);
   }
+  // a theme's pictures finished loading after the scene was drawn: draw it again with them
+  addEventListener('av:sprites', () => { if (!theme) return; sctx.clearRect(0, 0, W, H); theme.drawStatic(sctx); renderStaticHD(); });
 
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
   const val = v => typeof v === 'function' ? v() : v;

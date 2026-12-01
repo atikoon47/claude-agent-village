@@ -350,5 +350,21 @@
   "ax": 36,
   "ay": 52,
   "density": 4
+ },
+ "raft": {
+  "w": 70,
+  "h": 42,
+  "frames": 1,
+  "ax": 0,
+  "ay": 41,
+  "density": 1
+ },
+ "raft@4x": {
+  "w": 280,
+  "h": 170,
+  "frames": 1,
+  "ax": 0,
+  "ay": 169,
+  "density": 4
  }
 }

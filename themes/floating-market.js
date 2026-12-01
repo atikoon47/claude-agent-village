@@ -237,18 +237,20 @@
       // ── waiting raft: bamboo deck, thatched hut, cushions and coconuts; two empty boats tied alongside
       const { x: rx, y: ry, w: rw, h: rh } = RAFT;
       PX.ellipse(c, rx + rw / 2, ry + rh + 1, rw / 2 + 4, 4, 'rgba(10,50,50,.3)');
-      for (let i = 0; i < rh; i += 3) { R(c, rx, ry + i, rw, 3, i % 6 ? '#d8b46a' : '#c9a35a'); R(c, rx, ry + i + 2, rw, 1, '#a8843f'); for (let x = rx + 7; x < rx + rw; x += 14) R(c, x, ry + i, 1, 2, '#a8843f'); }
-      R(c, rx - 1, ry + rh, rw + 2, 2, '#6e5a2a');
-      for (const lx of [rx + 2, rx + rw - 4]) R(c, lx, ry + 1, 2, rh - 1, '#8a6238');
-      // hut at the back-left of the raft
-      for (const px of [rx + 3, rx + 30]) R(c, px, ry - 12, 2, 14, '#6e4a28');
-      for (let i = 0; i < 9; i++) { const ins = 9 - i; R(c, rx - 1 + ins, ry - 22 + i, 37 - ins * 2, 1, i % 2 ? '#c9a35a' : '#e4c47e'); }
-      R(c, rx - 2, ry - 13, 39, 2, '#a8843f'); for (let x = rx - 2; x < rx + 37; x += 2) R(c, x, ry - 11, 1, 1 + (x % 4 === 0), '#a8843f');
-      R(c, rx + 6, ry - 6, 22, 6, '#e8553f'); R(c, rx + 6, ry - 6, 22, 1, '#ff7a6a'); R(c, rx + 16, ry - 6, 1, 6, '#f4d35e');
-      R(c, rx + 42, ry + 6, 10, 4, '#6e4224'); R(c, rx + 42, ry + 5, 10, 1, '#a8703f');
-      for (const cx of [rx + 44, rx + 49]) { PX.ellipse(c, cx, ry + 4, 2, 2, '#7a9a3a'); R(c, cx, ry + 1, 1, 2, '#f6efe0'); }
-      R(c, rx + 36, ry - 14, 1, 16, '#3b2414'); R(c, rx + 34, ry - 18, 5, 5, '#ff8a3a'); R(c, rx + 35, ry - 17, 3, 3, '#ffd77a'); this.lanterns.push([rx + 36, ry - 15]);
-      potPalm(c, rx + 56, ry + 8);
+      if (!(this.drawRaft && this.drawRaft(c, RAFT))) {   // an HD style may bring its own raft picture
+        for (let i = 0; i < rh; i += 3) { R(c, rx, ry + i, rw, 3, i % 6 ? '#d8b46a' : '#c9a35a'); R(c, rx, ry + i + 2, rw, 1, '#a8843f'); for (let x = rx + 7; x < rx + rw; x += 14) R(c, x, ry + i, 1, 2, '#a8843f'); }
+        R(c, rx - 1, ry + rh, rw + 2, 2, '#6e5a2a');
+        for (const lx of [rx + 2, rx + rw - 4]) R(c, lx, ry + 1, 2, rh - 1, '#8a6238');
+        // hut at the back-left of the raft
+        for (const px of [rx + 3, rx + 30]) R(c, px, ry - 12, 2, 14, '#6e4a28');
+        for (let i = 0; i < 9; i++) { const ins = 9 - i; R(c, rx - 1 + ins, ry - 22 + i, 37 - ins * 2, 1, i % 2 ? '#c9a35a' : '#e4c47e'); }
+        R(c, rx - 2, ry - 13, 39, 2, '#a8843f'); for (let x = rx - 2; x < rx + 37; x += 2) R(c, x, ry - 11, 1, 1 + (x % 4 === 0), '#a8843f');
+        R(c, rx + 6, ry - 6, 22, 6, '#e8553f'); R(c, rx + 6, ry - 6, 22, 1, '#ff7a6a'); R(c, rx + 16, ry - 6, 1, 6, '#f4d35e');
+        R(c, rx + 42, ry + 6, 10, 4, '#6e4224'); R(c, rx + 42, ry + 5, 10, 1, '#a8703f');
+        for (const cx of [rx + 44, rx + 49]) { PX.ellipse(c, cx, ry + 4, 2, 2, '#7a9a3a'); R(c, cx, ry + 1, 1, 2, '#f6efe0'); }
+        R(c, rx + 36, ry - 14, 1, 16, '#3b2414'); R(c, rx + 34, ry - 18, 5, 5, '#ff8a3a'); R(c, rx + 35, ry - 17, 3, 3, '#ffd77a'); this.lanterns.push([rx + 36, ry - 15]);
+        potPalm(c, rx + 56, ry + 8);
+      }
       for (const [bx, by] of [[rx + rw + 14, ry + 6], [rx + rw + 14, ry + 18]]) { emptyBoat(c, bx, by, 20); R(c, rx + rw, by - 1, 4, 1, '#d8b46a'); }
 
       // ── dispatch dock on the right

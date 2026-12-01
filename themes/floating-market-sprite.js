@@ -12,9 +12,11 @@
   const SHEETS = {}, tinted = new Map();
   const DIR = 'assets/sprites/market/';
   fetch(DIR + 'sprites.json').then(r => r.json()).then(meta => {
+    let left = Object.keys(meta).length;
     for (const [name, m] of Object.entries(meta)) {
       const img = new Image();
-      img.onload = () => { SHEETS[name] = { ...m, img }; tinted.clear(); };
+      // once everything is in, the static scene is drawn again so scenery pictures (the raft) show up
+      img.onload = () => { SHEETS[name] = { ...m, img }; tinted.clear(); if (!--left) dispatchEvent(new Event('av:sprites')); };
       img.src = `${DIR}${name}.png`;
     }
   });
@@ -36,6 +38,16 @@
     }
     g.putImageData(d, 0, 0);
     tinted.set(id, cv); return cv;
+  }
+
+  // the waiting raft as one picture, its bottom-left on the code-drawn raft's (r = RAFT). The 4x copy on the
+  // high-res static layer, the 1x one on the low-res copy (minimap). False until it has loaded.
+  function drawRaft(c, r) {
+    const s = SHEETS[c.getTransform().a > 1.5 ? 'raft@4x' : 'raft']; if (!s) return false;
+    const d = s.density, w = s.w / d, h = s.h / d, x = r.x - 1, y = r.y + r.h + 1 - h;
+    c.drawImage(s.img, x, y, w, h);
+    this.lanterns.push([x + 10.5, y + 18]);   // the paper lantern under the hut roof
+    return true;
   }
 
   // draw frame `f` of sheet `name`, its bottom-centre at world (x, y). With hd, the 4x sheet goes on the
@@ -127,6 +139,7 @@
     hdScene: hd,
     drawCanal: hd ? drawCanal : undefined,
     drawRipples: hd ? drawRipples : undefined,
+    drawRaft: hd ? drawRaft : undefined,
 
     drawChar(c, a, frame, t) {
       const inBoat = a.walking || !onRaft(a.x, a.y);
