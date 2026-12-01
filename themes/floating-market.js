@@ -42,19 +42,26 @@
     for (const [dx, dy] of [[-8, 2], [8, 2], [-6, -3], [6, -3], [0, -5], [-9, 5], [9, 5]]) PX.path(c, tx, ty, tx + dx, ty + dy, 2, dy < 0 ? '#3d9a4a' : '#2c7a3a');
     R(c, tx - 1, ty, 3, 2, '#6e4a28');
   }
+  // an HD style's scenery pictures (drawPic), set at the start of every drawStatic; null in the pixel style.
+  // The small props below draw their picture instead when there is one.
+  let PIC = null;
   function bush(c, x, y, s = 1) {
+    if (PIC && PIC(c, 'prop_shrub', x, y + 3 * s, .5, s)) return;
     for (const [dx, dy, r, col] of [[-4, 0, 4, '#2c7a3a'], [4, 0, 4, '#2c7a3a'], [0, -3, 5, '#3d9a4a'], [-2, -5, 3, '#4fb35a']]) PX.ellipse(c, x + dx * s, y + dy * s, r * s, r * s * .8, col);
   }
   function potPalm(c, x, y) {
+    if (PIC && PIC(c, 'prop_palm', x, y)) return;
     R(c, x - 4, y - 5, 9, 5, '#b5562e'); R(c, x - 4, y - 5, 9, 1, '#d8743e'); R(c, x - 3, y - 1, 7, 1, '#8a3e20');
     for (const [dx, dy] of [[-8, -8], [8, -8], [-6, -13], [6, -13], [0, -15], [-9, -4], [9, -4]]) PX.path(c, x, y - 5, x + dx, y - 5 + dy, 2, dy < -10 ? '#4fb35a' : '#2f8a3e');
   }
   function flowers(c, x, y, rnd) { for (let i = 0; i < 6; i++) { const fx = x + Math.floor(rnd() * 10) - 5, fy = y + Math.floor(rnd() * 4) - 2; R(c, fx, fy, 2, 2, ['#ff9ad5', '#f4d35e', '#ff6a5a', '#ffffff'][i % 4]); } }
   function lotus(c, x, y, flower) {
+    if (PIC && PIC(c, flower ? 'prop_lotus_flower' : 'prop_lotus', x, y + 3)) return;
     PX.ellipse(c, x, y, 6, 3, '#3f8f3a'); PX.ellipse(c, x - 1, y - 1, 5, 2, '#5aae4a'); R(c, x + 1, y - 1, 3, 1, '#2f7a72');
     if (flower) { R(c, x - 2, y - 4, 5, 3, '#ff9ad5'); R(c, x - 1, y - 6, 3, 2, '#ffb8e4'); R(c, x, y - 7, 1, 1, '#ffe0f2'); R(c, x - 3, y - 2, 1, 1, '#e86aa8'); R(c, x + 3, y - 2, 1, 1, '#e86aa8'); }
   }
   function lamp(c, x, y) {
+    if (PIC && PIC(c, 'prop_lamp', x + 1, y + 1)) return;
     R(c, x - 3, y - 2, 7, 3, '#4a301a'); R(c, x, y - 22, 2, 20, '#3b2414');
     R(c, x - 3, y - 30, 8, 8, '#3b2414'); R(c, x - 2, y - 29, 6, 6, '#ffc65a'); R(c, x - 1, y - 28, 2, 2, '#fff0b8');
     R(c, x - 4, y - 32, 10, 2, '#7a2a1a'); R(c, x - 2, y - 34, 6, 2, '#7a2a1a');
@@ -128,6 +135,7 @@
   }
   function emptyBoat(c, x, y, L = 22) {
     PX.ellipse(c, x, y + 2, L / 2 + 1, 2, 'rgba(10,50,50,.35)');
+    if (PIC && PIC(c, 'prop_boat', x, y + 3, .5, L / 20)) return;
     R(c, x - L / 2 + 2, y - 1, L - 4, 1, '#9a6438'); R(c, x - L / 2 + 2, y - 2, L - 4, 1, '#3d220d');
     R(c, x - L / 2, y, L, 2, '#5a3518'); R(c, x - L / 2 + 2, y + 2, L - 4, 1, '#3d220d');
     R(c, x - L / 2 - 1, y - 3, 2, 3, '#5a3518'); R(c, x + L / 2 - 1, y - 3, 2, 3, '#5a3518');
@@ -177,7 +185,7 @@
 
     drawStatic(c) {
       const rnd = PX.rng(1983);
-      this.lanterns = []; this.stallFronts = [];
+      this.lanterns = []; this.stallFronts = []; PIC = this.drawPic || null;
       // top bank: jungle behind, packed earth in front
       R(c, 0, 0, 400, WATER_TOP, '#9c7a4a');
       if (!(this.drawBank && this.drawBank(c, 54))) {   // an HD style may bring its own picture of the bank

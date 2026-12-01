@@ -81,6 +81,8 @@ THEMES = {
 #   'opaque'    a full-bleed picture (backdrop, texture): no green keying, nothing transparent
 #   (x0, x1)    keep only these source columns (e.g. trim the edges of a backdrop that gets repeated)
 #   {'gain': (r, g, b)}   multiply the colours (warm up a texture that came out grey)
+#   [(name, {'w' or 'h': world px}), ...]   a sheet of separate props in reading order: each becomes its own
+#               picture <name>, sized by width or height (the entry's own name and width are unused)
 SCENERY = {
     'market': {
         'raft': ('raft.webp', 70),       # the waiting raft (แพพักรองาน): deck 68 wide in the world
@@ -96,6 +98,9 @@ SCENERY = {
         'bank': ('bank.webp', 92, 'opaque', (220, 1370)),
         # boardwalk floor, a seamless tile (16 planks ~4 px each); Gemini's wood came out grey, warmed up
         'planks': ('planks.webp', 64, 'opaque', {'gain': (1.3, 1.12, .85)}),
+        'props': ('props.png', None, [('prop_lamp', {'h': 34}), ('prop_palm', {'h': 20}), ('prop_shrub', {'h': 10}),
+                                      ('prop_lotus_flower', {'w': 13}), ('prop_lotus', {'w': 12}),
+                                      ('prop_boat', {'w': 22})]),
     },
 }
 
@@ -109,7 +114,7 @@ def load(path):
     return a.astype(np.uint8), (~green).astype(np.uint8)
 
 
-def frames(mask):
+def frames(mask, drop_wide=True):
     n, lab, st, _ = cv2.connectedComponentsWithStats(mask, 8)
     big = [i for i in range(1, n) if st[i, 4] > 3000]
     # reading order: strips are one row, grids several; a new row starts when a frame's top is below
@@ -135,7 +140,7 @@ def frames(mask):
         out.append(m)
     # frames that touched each other come out as one extra-wide blob: those can't be split cleanly, so drop them
     wmed = np.median([st[i, 2] for i in big])
-    keep = [k for k, i in enumerate(big) if st[i, 2] < 1.4 * wmed]
+    keep = [k for k, i in enumerate(big) if st[i, 2] < 1.4 * wmed or not drop_wide]
     if len(keep) < len(out): print(f'  dropped {len(out) - len(keep)} merged blob(s) (frames touching)')
     return [out[k] for k in keep]
 
@@ -220,6 +225,18 @@ def build(strips, density, colors, meta, out, shirt_kind='magenta', recolor=True
         print(key, len(sh), 'frames', f'{cw}x{ch}')
 
 
+def picture(out, meta, name, rgb, m, k, extra={}):
+    """One scenery picture at k world px per source px, 1x and HD, alpha snapped on/off."""
+    for density in (1, HD):
+        im = shrink(rgb, m, k * density)
+        im[..., 3] = np.where(im[..., 3] > 110, 255, 0)
+        key = name if density == 1 else f'{name}@{density}x'
+        Image.fromarray(im, 'RGBA').save(os.path.join(out, key + '.png'))
+        h, w = im.shape[:2]
+        meta[key] = {'w': w, 'h': h, 'frames': 1, 'ax': 0, 'ay': h - 1, 'density': density, **extra}
+        print(key, 'scenery', f'{w}x{h}', extra or '')
+
+
 def build_theme(theme, characters):
     out, src = os.path.join(ROOT, theme), os.path.join(ROOT, theme, 'src')
     meta = {}
@@ -255,14 +272,16 @@ def build_theme(theme, characters):
             wid = np.array([run(r) for r in m])
             low = np.arange(len(wid)) >= len(wid) // 2
             extra['cy'] = round(float(np.nonzero(low & (wid >= .95 * wid[low].max()))[0].min() / len(wid)), 3)
-        for density in (1, HD):
-            im = shrink(rgb, mask.astype(bool), width * density / (xs.max() + 1 - xs.min()))
-            im[..., 3] = np.where(im[..., 3] > 110, 255, 0)
-            key = name if density == 1 else f'{name}@{density}x'
-            Image.fromarray(im, 'RGBA').save(os.path.join(out, key + '.png'))
-            h, w = im.shape[:2]
-            meta[key] = {'w': w, 'h': h, 'frames': 1, 'ax': 0, 'ay': h - 1, 'density': density, **extra}
-            print(key, 'scenery', f'{w}x{h}', extra or '')
+        parts = next((k for k in kind if isinstance(k, list)), None)
+        if parts:
+            fr = frames(mask, drop_wide=False)
+            assert len(fr) == len(parts), f'{f}: found {len(fr)} props, expected {len(parts)}'
+            for (pname, size), m in zip(parts, fr):
+                py, px = np.nonzero(m)
+                k = size['w'] / (np.ptp(px) + 1) if 'w' in size else size['h'] / (np.ptp(py) + 1)
+                picture(out, meta, pname, rgb, m, k)
+        else:
+            picture(out, meta, name, rgb, mask.astype(bool), width / (xs.max() + 1 - xs.min()), extra)
     json.dump(meta, open(os.path.join(out, 'sprites.json'), 'w'), indent=1)
 
 

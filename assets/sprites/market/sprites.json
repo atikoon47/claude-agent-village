@@ -530,5 +530,101 @@
   "ax": 0,
   "ay": 255,
   "density": 4
+ },
+ "prop_lamp": {
+  "w": 13,
+  "h": 34,
+  "frames": 1,
+  "ax": 0,
+  "ay": 33,
+  "density": 1
+ },
+ "prop_lamp@4x": {
+  "w": 52,
+  "h": 136,
+  "frames": 1,
+  "ax": 0,
+  "ay": 135,
+  "density": 4
+ },
+ "prop_palm": {
+  "w": 16,
+  "h": 20,
+  "frames": 1,
+  "ax": 0,
+  "ay": 19,
+  "density": 1
+ },
+ "prop_palm@4x": {
+  "w": 63,
+  "h": 80,
+  "frames": 1,
+  "ax": 0,
+  "ay": 79,
+  "density": 4
+ },
+ "prop_shrub": {
+  "w": 12,
+  "h": 10,
+  "frames": 1,
+  "ax": 0,
+  "ay": 9,
+  "density": 1
+ },
+ "prop_shrub@4x": {
+  "w": 47,
+  "h": 40,
+  "frames": 1,
+  "ax": 0,
+  "ay": 39,
+  "density": 4
+ },
+ "prop_lotus_flower": {
+  "w": 13,
+  "h": 7,
+  "frames": 1,
+  "ax": 0,
+  "ay": 6,
+  "density": 1
+ },
+ "prop_lotus_flower@4x": {
+  "w": 52,
+  "h": 29,
+  "frames": 1,
+  "ax": 0,
+  "ay": 28,
+  "density": 4
+ },
+ "prop_lotus": {
+  "w": 12,
+  "h": 6,
+  "frames": 1,
+  "ax": 0,
+  "ay": 5,
+  "density": 1
+ },
+ "prop_lotus@4x": {
+  "w": 48,
+  "h": 24,
+  "frames": 1,
+  "ax": 0,
+  "ay": 23,
+  "density": 4
+ },
+ "prop_boat": {
+  "w": 22,
+  "h": 6,
+  "frames": 1,
+  "ax": 0,
+  "ay": 5,
+  "density": 1
+ },
+ "prop_boat@4x": {
+  "w": 88,
+  "h": 24,
+  "frames": 1,
+  "ax": 0,
+  "ay": 23,
+  "density": 4
  }
 }

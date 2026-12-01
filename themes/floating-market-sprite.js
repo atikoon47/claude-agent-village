@@ -86,11 +86,11 @@
     return true;
   }
   // a scenery picture (tools/build-sprites.py SCENERY) with its bottom at world y; x is its centre, or its left
-  // edge with ax = 0. The 4x copy on the high-res static layer, the 1x one on the low-res copy (minimap).
+  // edge with ax = 0; k scales it. The 4x copy on the high-res static layer, the 1x one on the low-res copy (minimap).
   // Returns where it went (its top-left), or null until it has loaded.
-  function drawPic(c, name, x, y, ax = .5) {
+  function drawPic(c, name, x, y, ax = .5, k = 1) {
     const s = SHEETS[c.getTransform().a > 1.5 ? name + '@4x' : name]; if (!s) return null;
-    const d = s.density, w = s.w / d, h = s.h / d, l = x - w * ax, t = y - h;
+    const d = s.density, w = s.w / d * k, h = s.h / d * k, l = x - w * ax, t = y - h;
     c.drawImage(s.img, l, t, w, h);
     return { x: l, y: t };
   }
