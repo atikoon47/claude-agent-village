@@ -229,12 +229,14 @@
       // lotus + lily pads
       for (const [x, y] of [[54, 98], [62, 104], [138, 94], [146, 98], [200, 120], [226, 112], [250, 120], [276, 96], [290, 140], [176, 150], [30, 146], [200, 140], [300, 104]]) lotus(c, x, y, rnd() < .6);
       // moored fruit boat on the left
-      PX.ellipse(c, 24, 126, 26, 3, 'rgba(10,50,50,.35)');
-      R(c, 2, 112, 40, 12, '#5a3518'); R(c, 4, 110, 36, 3, '#8a5630');
-      for (let k = 0; k < 9; k++) PX.ellipse(c, 7 + k * 4, 109, 2, 2, FRUIT[k % 5]);
-      for (const px of [5, 38]) R(c, px, 94, 1, 16, '#6e4a28');
-      for (let i = 0; i < 40; i++) R(c, 2 + i, 92, 1, 5, Math.floor(i / 5) % 2 ? '#f6efe0' : '#e8553f');
-      R(c, 0, 123, 46, 2, '#3d220d');
+      PX.ellipse(c, 26, 126, 27, 3, 'rgba(10,50,50,.35)');
+      if (!(this.drawPic && this.drawPic(c, 'fruit_boat', 0, 126, 0))) {   // an HD style may bring its own picture
+        R(c, 2, 112, 40, 12, '#5a3518'); R(c, 4, 110, 36, 3, '#8a5630');
+        for (let k = 0; k < 9; k++) PX.ellipse(c, 7 + k * 4, 109, 2, 2, FRUIT[k % 5]);
+        for (const px of [5, 38]) R(c, px, 94, 1, 16, '#6e4a28');
+        for (let i = 0; i < 40; i++) R(c, 2 + i, 92, 1, 5, Math.floor(i / 5) % 2 ? '#f6efe0' : '#e8553f');
+        R(c, 0, 123, 46, 2, '#3d220d');
+      }
 
       // ── waiting raft: bamboo deck, thatched hut, cushions and coconuts; two empty boats tied alongside
       const { x: rx, y: ry, w: rw, h: rh } = RAFT;

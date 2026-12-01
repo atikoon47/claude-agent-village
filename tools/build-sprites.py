@@ -85,6 +85,7 @@ SCENERY = {
         'house_web': ('house_web.webp', 86),     # the news stand (หอกรองข่าว)
         'stall_red': ('stall_red.png', 62, 'counter'),    # fruit stalls on the bottom bank (awning overhangs)
         'stall_blue': ('stall_blue.webp', 44, 'counter'),
+        'fruit_boat': ('fruit_boat.png', 54),    # the fruit boat moored on the left
     },
 }
 

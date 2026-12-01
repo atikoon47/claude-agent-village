@@ -450,5 +450,21 @@
   "ay": 143,
   "density": 4,
   "cy": 0.719
+ },
+ "fruit_boat": {
+  "w": 54,
+  "h": 20,
+  "frames": 1,
+  "ax": 0,
+  "ay": 19,
+  "density": 1
+ },
+ "fruit_boat@4x": {
+  "w": 216,
+  "h": 78,
+  "frames": 1,
+  "ax": 0,
+  "ay": 77,
+  "density": 4
  }
 }
