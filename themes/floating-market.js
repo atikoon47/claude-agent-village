@@ -187,7 +187,7 @@
       }
       // bottom boardwalk area + a strip of canal at the very bottom
       R(c, 0, WATER_BOT, 400, 240 - WATER_BOT, '#b08050');
-      for (let y = WATER_BOT; y < 232; y += 6) { R(c, 0, y, 400, 1, '#93683e'); for (let x = (y / 6 % 2) * 20; x < 400; x += 40) R(c, x, y, 1, 6, '#93683e'); }
+      if (!(this.drawFloor && this.drawFloor(c, 0, WATER_BOT, 400, 230 - WATER_BOT))) for (let y = WATER_BOT; y < 232; y += 6) { R(c, 0, y, 400, 1, '#93683e'); for (let x = (y / 6 % 2) * 20; x < 400; x += 40) R(c, x, y, 1, 6, '#93683e'); }
       R(c, 0, 230, 400, 10, '#2f9aa8'); R(c, 0, 230, 400, 1, '#6e4a28');
       // canal: bright turquoise, deeper in the middle
       for (let y = WATER_TOP; y < WATER_BOT; y++) {
@@ -198,7 +198,9 @@
       // a style can paint its own water over this one (it runs here, so everything after still lands on top)
       if (this.drawCanal) this.drawCanal(c, WATER_TOP, WATER_BOT);
       // top boardwalk with a rail of pilings along the water
-      R(c, 0, 54, 400, 18, '#b08050'); for (let x = 0; x < 400; x += 5) R(c, x, 54, 1, 18, '#93683e'); R(c, 0, 54, 400, 1, '#c99a64');
+      R(c, 0, 54, 400, 18, '#b08050');
+      if (!(this.drawFloor && this.drawFloor(c, 0, 54, 400, 18))) for (let x = 0; x < 400; x += 5) R(c, x, 54, 1, 18, '#93683e');
+      R(c, 0, 54, 400, 1, '#c99a64');
       R(c, 0, 71, 400, 2, '#6e4a28');
       for (let x = 6; x < 400; x += 18) { R(c, x, 64, 4, 14, '#6e4a28'); R(c, x, 64, 4, 1, '#a8784a'); R(c, x + 1, 77, 2, 2, 'rgba(10,50,50,.3)'); }
       R(c, 0, 66, 400, 1, '#5a3518');
@@ -276,7 +278,9 @@
       // ── bottom boardwalk: rail posts at the water edge, stalls, lamps, centre pier
       for (let x = 4; x < 400; x += 18) if (x > 64 && x < 290) { R(c, x, 166, 4, 12, '#6e4a28'); R(c, x, 166, 4, 1, '#a8784a'); }
       R(c, 64, WATER_BOT, 226, 2, '#6e4a28');
-      R(c, 176, WATER_BOT, 48, 58, '#a8784a'); for (let y = WATER_BOT + 2; y < 230; y += 4) R(c, 176, y, 48, 1, '#8a5e36');
+      R(c, 176, WATER_BOT, 48, 58, '#a8784a');
+      if (this.drawFloor && this.drawFloor(c, 176, WATER_BOT, 48, 58)) R(c, 176, WATER_BOT, 48, 58, 'rgba(60,30,10,.14)');   // a shade darker than the walk
+      else for (let y = WATER_BOT + 2; y < 230; y += 4) R(c, 176, y, 48, 1, '#8a5e36');
       for (const px of [176, 222]) R(c, px, WATER_BOT - 4, 3, 60, '#6e4a28');
       R(c, 190, 206, 20, 8, '#8a5630'); R(c, 190, 206, 20, 1, '#b07a44'); flowers(c, 200, 203, rnd); bush(c, 200, 202, .8);
       for (const x of [143, 273]) lamp(c, x, 206); this.lamps.push([143, 206], [273, 206]);

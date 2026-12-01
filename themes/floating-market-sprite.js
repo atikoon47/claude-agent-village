@@ -77,6 +77,14 @@
     }
     return true;
   }
+  // boardwalk planks: the seamless plank tile filling a world rectangle
+  function drawFloor(c, x, y, w, h) {
+    const s = SHEETS[c.getTransform().a > 1.5 ? 'planks@4x' : 'planks']; if (!s) return false;
+    const p = c.createPattern(s.img, 'repeat'), k = 1 / s.density;
+    p.setTransform(new DOMMatrix([k, 0, 0, k, 0, 0]));
+    c.fillStyle = p; c.fillRect(x, y, w, h);
+    return true;
+  }
   // a scenery picture (tools/build-sprites.py SCENERY) with its bottom at world y; x is its centre, or its left
   // edge with ax = 0. The 4x copy on the high-res static layer, the 1x one on the low-res copy (minimap).
   // Returns where it went (its top-left), or null until it has loaded.
@@ -179,6 +187,7 @@
     drawRaft: hd ? drawRaft : undefined,
     drawPic: hd ? drawPic : undefined,
     drawBank: hd ? drawBank : undefined,
+    drawFloor: hd ? drawFloor : undefined,
     drawStall: hd ? drawStall : undefined,
     drawCounter: hd ? drawCounter : undefined,
 

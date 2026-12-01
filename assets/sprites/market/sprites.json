@@ -514,5 +514,21 @@
   "ax": 0,
   "ay": 214,
   "density": 4
+ },
+ "planks": {
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "ax": 0,
+  "ay": 63,
+  "density": 1
+ },
+ "planks@4x": {
+  "w": 256,
+  "h": 256,
+  "frames": 1,
+  "ax": 0,
+  "ay": 255,
+  "density": 4
  }
 }

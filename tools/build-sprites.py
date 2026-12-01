@@ -80,6 +80,7 @@ THEMES = {
 #               the counter over the vendor standing behind it
 #   'opaque'    a full-bleed picture (backdrop, texture): no green keying, nothing transparent
 #   (x0, x1)    keep only these source columns (e.g. trim the edges of a backdrop that gets repeated)
+#   {'gain': (r, g, b)}   multiply the colours (warm up a texture that came out grey)
 SCENERY = {
     'market': {
         'raft': ('raft.webp', 70),       # the waiting raft (แพพักรองาน): deck 68 wide in the world
@@ -93,6 +94,8 @@ SCENERY = {
         'carrier': ('carrier.png', 64),          # the long-tail cargo boat; the game adds the parcels
         # the jungle and earth on the top bank, repeated (mirrored) across; edges trimmed of the corner bushes
         'bank': ('bank.webp', 92, 'opaque', (220, 1370)),
+        # boardwalk floor, a seamless tile (16 planks ~4 px each); Gemini's wood came out grey, warmed up
+        'planks': ('planks.webp', 64, 'opaque', {'gain': (1.3, 1.12, .85)}),
     },
 }
 
@@ -236,6 +239,8 @@ def build_theme(theme, characters):
         if 'opaque' in kind:
             rgb = np.array(Image.open(os.path.join(src, 'scene', f)).convert('RGB'))
             mask = np.ones(rgb.shape[:2], np.uint8)
+        gain = next((k['gain'] for k in kind if isinstance(k, dict)), None)
+        if gain: rgb = (rgb.astype(np.float32) * np.array(gain)).clip(0, 255).astype(np.uint8)
         crop = next((k for k in kind if isinstance(k, tuple)), None)
         if crop: mask[:, :crop[0]] = 0; mask[:, crop[1]:] = 0
         ys, xs = np.nonzero(mask)
