@@ -77,6 +77,7 @@ THEMES = {
             'walk': ('walk.png', None),        # two 3-frame rows from Gemini, stacked into one image
             'work': ('work.webp', None),       # hammering a toy train: raised, halfway, hit
             'ask': ('ask.png', None),          # waving a sealed letter at Santa (faces right; flipped in code), 2 rows stacked
+            'error': ('error.webp', None),     # the toy train breaks: wheel pops off, falls apart, pieces at the feet
         }),
     },
 }
@@ -122,9 +123,14 @@ def load(path):
     return a.astype(np.uint8), (~green).astype(np.uint8)
 
 
-def frames(mask, drop_wide=True):
+def frames(mask, drop_wide=True, props=False):
     n, lab, st, _ = cv2.connectedComponentsWithStats(mask, 8)
     big = [i for i in range(1, n) if st[i, 4] > 3000]
+    # props: a big piece well under half a character's height is a prop that came loose (a broken toy lying on
+    # the ground), not a frame: it joins the frame whose centre is nearest
+    tall = max(st[i, 3] for i in big)
+    loose = [i for i in big if st[i, 3] < .45 * tall] if props else []
+    big = [i for i in big if i not in loose]
     # reading order: strips are one row, grids several; a new row starts when a frame's top is below
     # the previous row's middle
     hmed = np.median([st[i, 3] for i in big])
@@ -146,6 +152,10 @@ def frames(mask, drop_wide=True):
             if sx + sw > x and sx < x + w and sy < y + h + h * .15 and sy + sh > y:
                 m |= (lab == j)
         out.append(m)
+    cx = lambda i: st[i, 0] + st[i, 2] / 2
+    for j in loose:
+        near = [k for k, i in enumerate(big) if st[j, 1] < st[i, 1] + st[i, 3] * 1.15 and st[j, 1] + st[j, 3] > st[i, 1]]
+        if near: out[min(near, key=lambda k: abs(cx(big[k]) - cx(j)))] |= (lab == j)
     # frames that touched each other come out as one extra-wide blob: those can't be split cleanly, so drop them
     wmed = np.median([st[i, 2] for i in big])
     keep = [k for k, i in enumerate(big) if st[i, 2] < 1.4 * wmed or not drop_wide]
@@ -253,7 +263,7 @@ def build_theme(theme, characters):
         strips = {}
         for name, (f, pick, *size) in sheets.items():
             rgb, mask = load(os.path.join(src, sub, f))
-            fr = frames(mask)
+            fr = frames(mask, props=True)
             if pick: fr = [fr[i] for i in pick]
             k = HEAD_H / np.median([head_height(rgb, m, shirt_kind) for m in fr]) * (size[0] if size else 1)
             strips[prefix + name] = (rgb, fr, k)

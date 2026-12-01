@@ -31,6 +31,14 @@
   "ay": 20,
   "density": 1
  },
+ "error": {
+  "w": 15,
+  "h": 22,
+  "frames": 3,
+  "ax": 6,
+  "ay": 18,
+  "density": 1
+ },
  "idle@4x": {
   "w": 43,
   "h": 77,
@@ -61,6 +69,14 @@
   "frames": 6,
   "ax": 24,
   "ay": 78,
+  "density": 4
+ },
+ "error@4x": {
+  "w": 58,
+  "h": 85,
+  "frames": 3,
+  "ax": 26,
+  "ay": 75,
   "density": 4
  }
 }
