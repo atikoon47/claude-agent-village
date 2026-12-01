@@ -78,6 +78,7 @@ THEMES = {
 SCENERY = {
     'market': {
         'raft': ('raft.webp', 70),       # the waiting raft (แพพักรองาน): deck 68 wide in the world
+        'house_read': ('house_read.webp', 84),   # the library shop (ห้องสมุดร้านค้า) on the top bank
     },
 }
 

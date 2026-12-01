@@ -366,5 +366,21 @@
   "ax": 0,
   "ay": 169,
   "density": 4
+ },
+ "house_read": {
+  "w": 84,
+  "h": 60,
+  "frames": 1,
+  "ax": 0,
+  "ay": 59,
+  "density": 1
+ },
+ "house_read@4x": {
+  "w": 336,
+  "h": 238,
+  "frames": 1,
+  "ax": 0,
+  "ay": 237,
+  "density": 4
  }
 }

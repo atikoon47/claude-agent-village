@@ -40,14 +40,20 @@
     tinted.set(id, cv); return cv;
   }
 
-  // the waiting raft as one picture, its bottom-left on the code-drawn raft's (r = RAFT). The 4x copy on the
-  // high-res static layer, the 1x one on the low-res copy (minimap). False until it has loaded.
+  // the waiting raft as one picture, its bottom-left on the code-drawn raft's (r = RAFT); false until loaded
   function drawRaft(c, r) {
-    const s = SHEETS[c.getTransform().a > 1.5 ? 'raft@4x' : 'raft']; if (!s) return false;
-    const d = s.density, w = s.w / d, h = s.h / d, x = r.x - 1, y = r.y + r.h + 1 - h;
-    c.drawImage(s.img, x, y, w, h);
-    this.lanterns.push([x + 10.5, y + 18]);   // the paper lantern under the hut roof
+    const p = drawPic(c, 'raft', r.x - 1, r.y + r.h + 1, 0); if (!p) return false;
+    this.lanterns.push([p.x + 10.5, p.y + 18]);   // the paper lantern under the hut roof
     return true;
+  }
+  // a scenery picture (tools/build-sprites.py SCENERY) with its bottom at world y; x is its centre, or its left
+  // edge with ax = 0. The 4x copy on the high-res static layer, the 1x one on the low-res copy (minimap).
+  // Returns where it went (its top-left), or null until it has loaded.
+  function drawPic(c, name, x, y, ax = .5) {
+    const s = SHEETS[c.getTransform().a > 1.5 ? name + '@4x' : name]; if (!s) return null;
+    const d = s.density, w = s.w / d, h = s.h / d, l = x - w * ax, t = y - h;
+    c.drawImage(s.img, l, t, w, h);
+    return { x: l, y: t };
   }
 
   // draw frame `f` of sheet `name`, its bottom-centre at world (x, y). With hd, the 4x sheet goes on the
@@ -140,6 +146,7 @@
     drawCanal: hd ? drawCanal : undefined,
     drawRipples: hd ? drawRipples : undefined,
     drawRaft: hd ? drawRaft : undefined,
+    drawPic: hd ? drawPic : undefined,
 
     drawChar(c, a, frame, t) {
       const inBoat = a.walking || !onRaft(a.x, a.y);

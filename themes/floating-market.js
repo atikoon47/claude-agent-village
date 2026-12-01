@@ -199,7 +199,7 @@
       for (let x = 6; x < 400; x += 18) { R(c, x, 64, 4, 14, '#6e4a28'); R(c, x, 64, 4, 1, '#a8784a'); R(c, x + 1, 77, 2, 2, 'rgba(10,50,50,.3)'); }
       R(c, 0, 66, 400, 1, '#5a3518');
       // houses on the top bank
-      thaiHouse(c, 26, 6, 86, 48, { roof: '#c0452e', roofDark: '#9a3420', awning: '#e8553f', inside: (g, x, y, w, h) => {
+      if (!(this.drawPic && this.drawPic(c, 'house_read', 69, 58))) thaiHouse(c, 26, 6, 86, 48, { roof: '#c0452e', roofDark: '#9a3420', awning: '#e8553f', inside: (g, x, y, w, h) => {
         for (const sx of [x, x + w - 22]) { R(g, sx, y, 22, h, '#5c3a22'); for (let yy = y + 1; yy < y + h - 2; yy += 6) { R(g, sx + 1, yy + 5, 20, 1, '#7a4a26'); for (let bx = sx + 2; bx < sx + 20; bx += 2) R(g, bx, yy + (rnd() < .3 ? 1 : 0), 1, 5 - (rnd() < .3 ? 1 : 0), FLAG[Math.floor(rnd() * 5)]); } }
         R(g, x + 30, y + h - 9, 12, 8, '#2a2a30'); R(g, x + 31, y + h - 8, 10, 5, '#3a5a4a'); R(g, x + 33, y + h - 7, 5, 1, '#f6efe0');
       } }, this);
