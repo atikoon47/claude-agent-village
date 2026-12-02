@@ -23,7 +23,9 @@ HEAD_H = 8                      # hat top to shirt collar, in world px (drawn sp
 KEY = [(255, 0, 255), (192, 0, 192), (128, 0, 128)]   # shirt light / mid / shadow
 # theme -> character prefix -> (folder in <theme>/src, {sheet name: (source file, frames to keep or None for all,
 #                                optional size factor when one strip's proportions differ)},
-#                                optional shirt kind, optional recolour)
+#                                optional shirt kind, optional recolour, optional height)
+# height: scale by the whole figure (hat top to soles, median over frames) to this many world px instead of by
+# head height, for a character whose hat is the shirt's colour (Santa) so the collar can't be found
 # Output sheets are named <prefix><sheet>, e.g. merchant_boat_paddle.png. Each character gets its own palette.
 # A new theme (christmas, kitchen): add an entry here, put the strips in assets/sprites/<theme>/src/<character>/,
 # and give the theme an HD style (registerStyle) like themes/floating-market-sprite.js.
@@ -71,6 +73,23 @@ THEMES = {
             'boat_ask': ('boat_ask.webp', None, .65),
         }),
     },
+    'christmas': {
+        '': ('elf', {                                # the elves (agents); tunic recoloured per agent
+            'idle': ('idle.webp', None),
+            'walk': ('walk.png', None),        # two 3-frame rows from Gemini, stacked into one image
+            'work': ('work.webp', None),       # hammering a toy train: raised, halfway, hit
+            'ask': ('ask.png', None),          # waving a sealed letter at Santa (faces right; flipped in code), 2 rows stacked
+            'error': ('error.webp', None),     # the toy train breaks: wheel pops off, falls apart, pieces at the feet
+        }),
+        # Santa, the elves' boss: own colours, never recoloured. His red hat reads as the collar, so he is
+        # scaled by his whole height instead: 21 px (elves are 19)
+        'lead_': ('santa', {
+            'idle': ('idle.webp', None),
+            'stamp': ('stamp.webp', None),           # stamp raised, pressed on the letter, red mark
+            'wave': ('wave.webp', None),
+            'walk': ('walk.webp', None),             # side view facing right
+        }, 'red', False, 21),
+    },
 }
 
 # theme -> scenery: {name: (source file in <theme>/src/scene, width in world px, options...)}. One still image
@@ -81,9 +100,22 @@ THEMES = {
 #   'opaque'    a full-bleed picture (backdrop, texture): no green keying, nothing transparent
 #   (x0, x1)    keep only these source columns (e.g. trim the edges of a backdrop that gets repeated)
 #   {'gain': (r, g, b)}   multiply the colours (warm up a texture that came out grey)
+#   {'sat': k}            scale the colourfulness by k (calm down a texture that came out too busy)
 #   [(name, {'w' or 'h': world px}), ...]   a sheet of separate props in reading order: each becomes its own
 #               picture <name>, sized by width or height (the entry's own name and width are unused)
 SCENERY = {
+    'christmas': {
+        'office': ('office.webp', 106),  # Santa's Office: the old one was 100 wide plus a 5 px roof overhang each side
+        'workshop': ('workshop.webp', 98),   # the toy workshop (Edit/Write): old one 90 wide + overhang
+        'stable': ('stable.webp', 98),       # Reindeer Scouts (web search): the reindeer stable
+        'qc': ('qc.png', 100),               # Quality Control (Bash/Test): the toy testing house (drawn smoke painted out)
+        'archive': ('archive.webp', 66),     # Wish List Archive (Read/Grep): tall, so narrower than the old 72
+        'sleigh': ('sleigh.webp', 72),       # the carrier: Santa's sleigh and two reindeer, empty (gifts drawn by code)
+        'tree': ('tree.png', 34),            # the big tree in the plaza, star to tree box
+        'planks': ('planks.webp', 64, 'opaque', {'sat': .6}),   # the delivery deck, tiled
+        'props': ('props.webp', None, [('prop_snowman', {'h': 31}), ('prop_bench', {'w': 16}), ('prop_lamp', {'h': 28}),
+                                       ('prop_mailbox', {'h': 17}), ('prop_campfire', {'w': 14}), ('prop_pond', {'w': 50})]),
+    },
     'market': {
         'raft': ('raft.webp', 70),       # the waiting raft (แพพักรองาน): deck 68 wide in the world
         'house_read': ('house_read.webp', 84),   # the library shop (ห้องสมุดร้านค้า) on the top bank
@@ -114,9 +146,14 @@ def load(path):
     return a.astype(np.uint8), (~green).astype(np.uint8)
 
 
-def frames(mask, drop_wide=True):
+def frames(mask, drop_wide=True, props=False):
     n, lab, st, _ = cv2.connectedComponentsWithStats(mask, 8)
     big = [i for i in range(1, n) if st[i, 4] > 3000]
+    # props: a big piece well under half a character's height is a prop that came loose (a broken toy lying on
+    # the ground), not a frame: it joins the frame whose centre is nearest
+    tall = max(st[i, 3] for i in big)
+    loose = [i for i in big if st[i, 3] < .45 * tall] if props else []
+    big = [i for i in big if i not in loose]
     # reading order: strips are one row, grids several; a new row starts when a frame's top is below
     # the previous row's middle
     hmed = np.median([st[i, 3] for i in big])
@@ -138,6 +175,10 @@ def frames(mask, drop_wide=True):
             if sx + sw > x and sx < x + w and sy < y + h + h * .15 and sy + sh > y:
                 m |= (lab == j)
         out.append(m)
+    cx = lambda i: st[i, 0] + st[i, 2] / 2
+    for j in loose:
+        near = [k for k, i in enumerate(big) if st[j, 1] < st[i, 1] + st[i, 3] * 1.15 and st[j, 1] + st[j, 3] > st[i, 1]]
+        if near: out[min(near, key=lambda k: abs(cx(big[k]) - cx(j)))] |= (lab == j)
     # frames that touched each other come out as one extra-wide blob: those can't be split cleanly, so drop them
     wmed = np.median([st[i, 2] for i in big])
     keep = [k for k, i in enumerate(big) if st[i, 2] < 1.4 * wmed or not drop_wide]
@@ -241,13 +282,15 @@ def build_theme(theme, characters):
     out, src = os.path.join(ROOT, theme), os.path.join(ROOT, theme, 'src')
     meta = {}
     for prefix, (sub, sheets, *opt) in characters.items():
-        shirt_kind, recolor = (opt + ['magenta', True][len(opt):]) if opt else ('magenta', True)
+        shirt_kind, recolor, tall = opt + ['magenta', True, None][len(opt):]
         strips = {}
         for name, (f, pick, *size) in sheets.items():
             rgb, mask = load(os.path.join(src, sub, f))
-            fr = frames(mask)
+            fr = frames(mask, props=True)
             if pick: fr = [fr[i] for i in pick]
-            k = HEAD_H / np.median([head_height(rgb, m, shirt_kind) for m in fr]) * (size[0] if size else 1)
+            if tall: k = tall / np.median([np.ptp(np.nonzero(m.any(1))[0]) + 1 for m in fr])
+            else: k = HEAD_H / np.median([head_height(rgb, m, shirt_kind) for m in fr])
+            k *= size[0] if size else 1
             strips[prefix + name] = (rgb, fr, k)
         build(strips, 1, 28, meta, out, shirt_kind, recolor)
         build(strips, HD, 128, meta, out, shirt_kind, recolor)
@@ -256,8 +299,11 @@ def build_theme(theme, characters):
         if 'opaque' in kind:
             rgb = np.array(Image.open(os.path.join(src, 'scene', f)).convert('RGB'))
             mask = np.ones(rgb.shape[:2], np.uint8)
-        gain = next((k['gain'] for k in kind if isinstance(k, dict)), None)
-        if gain: rgb = (rgb.astype(np.float32) * np.array(gain)).clip(0, 255).astype(np.uint8)
+        opts = next((k for k in kind if isinstance(k, dict)), {})
+        if 'gain' in opts: rgb = (rgb.astype(np.float32) * np.array(opts['gain'])).clip(0, 255).astype(np.uint8)
+        if 'sat' in opts:
+            f = rgb.astype(np.float32); grey = f @ np.array([.299, .587, .114], np.float32)
+            rgb = (grey[..., None] + (f - grey[..., None]) * opts['sat']).clip(0, 255).astype(np.uint8)
         crop = next((k for k in kind if isinstance(k, tuple)), None)
         if crop: mask[:, :crop[0]] = 0; mask[:, crop[1]:] = 0
         ys, xs = np.nonzero(mask)

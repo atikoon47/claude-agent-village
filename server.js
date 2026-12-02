@@ -1,9 +1,10 @@
 // Agent Village local server (127.0.0.1 only).
 //  - serves the page
 //  - POST /hook   : receives event summaries from the Claude Code hook / status line scripts
+//                   (they must send the token from ~/.claude/agent-village/config.json)
 //  - GET  /stream : pushes those events to the page (Server-Sent Events)
 // It never calls Claude or any outside service.
-const http = require('http'), fs = require('fs'), path = require('path');
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const portCfg = require('./port'), ROOT = __dirname, PORT = portCfg.getPort();
 // The hook scripts run inside Claude Code, so they never see this server's PORT env var: they use config.json or 5179.
 const HOOK_PORT = (() => { try { const n = +JSON.parse(fs.readFileSync(portCfg.CONFIG, 'utf8')).port; return portCfg.valid(n) ? n : portCfg.DEFAULT; } catch { return portCfg.DEFAULT; } })();
@@ -36,9 +37,20 @@ function whoami() {
     return { email: o.emailAddress || null, billing: o.billingType || null };
   } catch { return { email: null, billing: null }; }
 }
-let lastHookAt = null;
+let lastHookAt = null, lastRejectWarn = 0;
+// Only our own hook scripts know the token install.js wrote, so other programs on this machine can't post fake events.
+// Read on every request so a re-run of install.js takes effect without a restart. No token yet = installed by an
+// older version: accept (as before) and ask for a re-install on the console and on the page.
+function hookAllowed(req) {
+  const want = portCfg.getToken();
+  if (!want) return true;
+  const got = Buffer.from(String(req.headers['x-agent-village-token'] || '')), exp = Buffer.from(want);
+  if (got.length === exp.length && crypto.timingSafeEqual(got, exp)) return true;
+  if (Date.now() - lastRejectWarn > 60000) { lastRejectWarn = Date.now(); console.warn('Ignored an event without the right token (old hook copy? run: node install.js)'); }
+  return false;
+}
 // recent activity, kept in memory only (never written to disk) so a page reload doesn't lose it
-const history = [], HISTORY_EVENTS = ['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUseFailure', 'Stop', 'Notification'];
+const history = [], HISTORY_EVENTS = ['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUseFailure', 'Stop', 'Notification', 'PermissionRequest'];
 
 function broadcast(obj) { const s = `data: ${JSON.stringify(obj)}\n\n`; for (const c of clients) c.write(s); }
 
@@ -92,6 +104,7 @@ http.createServer((req, res) => {
   if (req.method === 'POST' && url.pathname === '/hook') {
     // The hook scripts are plain Node requests; browsers always add Origin to cross-site POSTs, so reject those.
     if (req.headers.origin || req.headers['sec-fetch-site']) { res.writeHead(403); return res.end(); }
+    if (!hookAllowed(req)) { res.writeHead(401); return res.end(); }
     let body = '';
     req.on('data', d => { body += d; if (body.length > 64 * 1024) req.destroy(); });
     req.on('end', () => { try { onHook(JSON.parse(body)); } catch { } res.writeHead(204); res.end(); });
@@ -102,7 +115,7 @@ http.createServer((req, res) => {
     const cutoff = Date.now() - SESSION_TTL;
     const active = [...sessions.values()].filter(s => !s.ended && (s.last > cutoff || (s.running && s.last > Date.now() - LONG_TOOL_TTL)));
     res.write(`data: ${JSON.stringify({ ev: 'Snapshot', sessions: active, rate, account: whoami(), lastHookAt, history,
-      sessionTtl: SESSION_TTL, bootId: BOOT_ID, statusLine: statusLineOwner(), statusSeenAt, port: PORT, hookPort: HOOK_PORT })}\n\n`);
+      sessionTtl: SESSION_TTL, bootId: BOOT_ID, statusLine: statusLineOwner(), statusSeenAt, port: PORT, hookPort: HOOK_PORT, hookAuth: !!portCfg.getToken() })}\n\n`);
     clients.add(res);
     const ping = setInterval(() => res.write(': ping\n\n'), 20000);
     req.on('close', () => { clearInterval(ping); clients.delete(res); });
@@ -121,6 +134,7 @@ http.createServer((req, res) => {
   });
 }).listen(PORT, '127.0.0.1', () => {
   console.log(`Agent Village → http://localhost:${PORT}`);
+  if (!portCfg.getToken()) console.warn('Note: the hooks have no token yet, so any program on this machine could send events. Run  node install.js  once to add one.');
   if (HOOK_PORT !== PORT) console.warn(`Warning: the Claude Code hooks send events to port ${HOOK_PORT}, but this server is on ${PORT}, so nothing will show up.
 ` +
     `Fix: run  node install.js --port ${PORT}  (or start without the PORT env var).`);

@@ -247,7 +247,7 @@
     if (e.ev !== 'Snapshot' && e.ev !== 'StatusLine') lastEventAt = Date.now();
     if (e.ev === 'Snapshot') {
       rate = e.rate; account = e.account; if (e.lastHookAt) lastEventAt = e.lastHookAt;
-      srv = { statusLine: e.statusLine, statusSeenAt: e.statusSeenAt, port: e.port, hookPort: e.hookPort }; if (e.sessionTtl) sessionTtl = e.sessionTtl;
+      srv = { statusLine: e.statusLine, statusSeenAt: e.statusSeenAt, port: e.port, hookPort: e.hookPort, hookAuth: e.hookAuth }; if (e.sessionTtl) sessionTtl = e.sessionTtl;
       if (!gotSnapshot) { gotSnapshot = true; setMode('live'); }
       if (mode === 'live') {
         e.sessions.forEach(s => { const a = liveAgent(s.sid, s.project, s.ctxTokens, true); if (s.last) a.seen = s.last; });
@@ -293,12 +293,32 @@
         if (e.failed) a.inbox.push({ kind: 'error' });
         break;
       }
+      case 'PermissionRequest': permissionRequest(a, e); break;
       case 'Notification':
+        // Once a session has sent PermissionRequest, that hook is exact: the matching notification would only duplicate it.
+        if ((a.isSub ? a.parent : a).permHook) break;
         if (e.ntype === 'permission_prompt' || (!e.ntype && /permission/i.test(e.msg || ''))) { const last = [...a.tools].pop(); a.permReq = { text: e.msg || 'ขออนุญาต', settled: false, tuid: last && last[0], item: last && last[1] }; }
         break;
       case 'PreCompact': a.inbox.push({ kind: 'compact' }); break;
       case 'Stop': a.inbox.push({ kind: 'stop' }); break;
     }
+  }
+  // PermissionRequest names the tool that is waiting. Find that tool: by id if Claude sent one, else the newest unfinished
+  // call of the same tool, on this agent first and then on its helpers (the event may not say which helper asked).
+  function permissionRequest(a, e) {
+    const root = a.isSub ? a.parent : a;
+    if (root) root.permHook = true;
+    const name = String(e.tool || '').replace(/^mcp__.+?__/, '');
+    const owners = [a, ...[...byAid.values()].filter(s => s.parent === root && s !== a)];
+    let who = a, hit = null;
+    for (const o of owners) {
+      const tools = [...o.tools];
+      hit = (e.tuid && tools.find(([k]) => k === e.tuid)) || tools.reverse().find(([, it]) => it.tool === e.tool && !it.done);
+      if (hit) { who = o; break; }
+    }
+    if (!hit) hit = [...a.tools].pop();
+    if (who.permReq && !who.permReq.settled) return;
+    who.permReq = { text: `${name} ${e.label || ''}`.trim() || 'ขออนุญาต', settled: false, tuid: hit && hit[0], item: hit && hit[1] };
   }
   const turnLines = new Map(); // sid -> { el, chips } : one line per turn listing the tools used
   function who(sid, project) { return bySid.get(sid) || { name: project || 'session', color: '#8a8a8a' }; }
@@ -707,6 +727,7 @@
     else if (srv.hookPort && srv.port && srv.hookPort !== srv.port) lt = `⚠️ hooks ส่งไป port ${srv.hookPort} แต่ server อยู่ port ${srv.port}: รัน node install.js --port ${srv.port}`;
     else if (!lastEventAt) lt = 'ต่อ server แล้ว แต่ยังไม่มีเหตุการณ์จาก Claude Code';
     else { const s = Math.round((Date.now() - lastEventAt) / 1000); lt = 'ได้รับเหตุการณ์จริงล่าสุด ' + (s < 60 ? s + ' วิ' : Math.round(s / 60) + ' นาที') + 'ที่แล้ว'; }
+    if (mode === 'live' && connected && srv.hookAuth === false) lt += ' · ⚠️ hook ยังไม่มี token: รัน node install.js อีกครั้ง';
     $('#liveText').textContent = lt;
     if (account && account.email) {
       const [u, d] = account.email.split('@');

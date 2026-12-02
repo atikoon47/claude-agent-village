@@ -5,6 +5,24 @@
   const R = PX.rect;
   const LIGHT_COLS = ['#ff5a4e', '#ffd54a', '#6fd3ff', '#9fe0a8', '#ff9ad5'];
 
+  // Pictures the HD style has for the buildings (tools/build-sprites.py SCENERY): where their windows glow and
+  // their chimney smokes, as fractions of the picture
+  const BUILDING_PICS = {
+    office: { wins: [.14, .27, .73, .86], winY: .7, chimney: [.78, .06] },
+    workshop: { wins: [.18, .81], winY: .74, chimney: [.73, .01] },
+    stable: { wins: [.16, .5, .74], winY: .62 },          // window, the open stable door, the lantern
+    qc: { wins: [.07, .42, .7, .88], winY: .64, chimney: [.69, .02] },
+    archive: { wins: [.19, .48, .72], winY: .6 },
+  };
+  // a building as a picture, centred on the old one with the same bottom; false when there is none (pixel style)
+  function buildingPic(c, name, x, y, w, h, th) {
+    const p = th.drawPic && th.drawPic(c, name, x + w / 2, y + h); if (!p) return false;
+    const pw = (x + w / 2 - p.x) * 2, ph = y + h - p.y, o = BUILDING_PICS[name];
+    for (const f of o.wins) th.glows.push({ x: p.x + pw * f, y: p.y + ph * o.winY, r: 16 });
+    if (o.chimney) th.chimneys.push({ x: p.x + pw * o.chimney[0], y: p.y + ph * o.chimney[1] });
+    return true;
+  }
+
   function building(c, x, y, w, h, o, th, rnd) {
     const roofH = Math.round(h * .52), wallY = y + roofH, wallH = h - roofH;
     R(c, x + 3, y + h, w - 2, 3, 'rgba(40,50,90,.22)');
@@ -86,7 +104,11 @@
     R(c, x - 5, y - 3, 10, 1, '#eef4ff');
     for (let i = 0; i < 4; i++) R(c, x - 4 + Math.floor(rnd() * 8), y - 1 + Math.floor(rnd() * 3), 1, 1, '#e23a3a');
   }
+  // the HD style's drawPic while drawStatic runs (null in the pixel style): props with a picture draw that instead
+  let PIC = null;
+
   function snowman(c, x, y) {
+    if (PIC && PIC(c, 'prop_snowman', x, y + 1)) return;
     PX.ellipse(c, x + 1, y + 1, 9, 3, 'rgba(40,50,90,.2)');
     PX.ellipse(c, x, y - 5, 7, 6, '#dfe7f5'); PX.ellipse(c, x - 1, y - 6, 6, 5, '#ffffff');
     PX.ellipse(c, x, y - 14, 5, 4, '#dfe7f5'); PX.ellipse(c, x - 1, y - 15, 4, 3, '#ffffff');
@@ -98,6 +120,7 @@
     for (let i = 0; i < 6; i++) { R(c, x - 6 - i, y - 15 - (i >> 1), 1, 1, '#5a3a22'); R(c, x + 6 + i, y - 15 - (i >> 1), 1, 1, '#5a3a22'); }
   }
   function lamp(c, x, y) {
+    if (PIC && PIC(c, 'prop_lamp', x + .5, y + 1)) return true;   // true: a picture, its lantern already lit
     R(c, x - 2, y - 1, 5, 2, '#2b2b38'); R(c, x, y - 17, 1, 16, '#2b2b38'); R(c, x + 1, y - 17, 1, 16, '#454560');
     R(c, x - 2, y - 23, 6, 7, '#2b2b38'); R(c, x - 1, y - 22, 4, 5, '#ffd77a');
     R(c, x - 3, y - 25, 8, 2, '#2b2b38'); R(c, x - 2, y - 26, 6, 1, '#ffffff'); R(c, x, y - 27, 2, 1, '#2b2b38');
@@ -144,7 +167,8 @@
 
     drawStatic(c) {
       const rnd = PX.rng(2512);
-      this.lights = []; this.glows = []; this.chimneys = []; this.treeLights = [];
+      PIC = this.drawPic || null;
+      this.lights = []; this.glows = []; this.chimneys = []; this.treeLights = []; this.treeStar = null;
       // snow ground
       R(c, 0, 0, 400, 240, '#c9d1ea');
       PX.speckle(c, 0, 0, 400, 240, ['#b6c0de', '#dbe2f3', '#bfc8e4', '#e6ebf7'], .07, rnd);
@@ -167,8 +191,10 @@
       const ring = (rx, ry, col, step) => { for (let a = 0; a < Math.PI * 2; a += step) R(c, Math.round(200 + Math.cos(a) * rx), Math.round(135 + Math.sin(a) * ry), 2, 1, col); };
       ring(58, 29, '#6a5654', .035); ring(57, 28, '#a8928c', .07); ring(34, 16, '#6a5654', .05); ring(77, 40, '#e6ebf7', .05);
       // frozen pond
-      PX.ellipse(c, 342, 130, 26, 11, '#e6ebf7'); PX.ellipse(c, 342, 130, 25, 10, '#6d93c4'); PX.ellipse(c, 342, 129, 23, 8, '#9cc4e8');
-      PX.ellipse(c, 338, 128, 12, 3, '#b8d8f2'); R(c, 330, 127, 8, 1, '#fff'); R(c, 348, 132, 6, 1, '#fff'); R(c, 352, 126, 3, 1, '#fff');
+      if (!(PIC && PIC(c, 'prop_pond', 342, 143))) {
+        PX.ellipse(c, 342, 130, 26, 11, '#e6ebf7'); PX.ellipse(c, 342, 130, 25, 10, '#6d93c4'); PX.ellipse(c, 342, 129, 23, 8, '#9cc4e8');
+        PX.ellipse(c, 338, 128, 12, 3, '#b8d8f2'); R(c, 330, 127, 8, 1, '#fff'); R(c, 348, 132, 6, 1, '#fff'); R(c, 352, 126, 3, 1, '#fff');
+      }
       // pine forest crowding the edges, drawn back to front
       const pines = [];
       for (let x = 4; x < 400; x += 11 + Math.floor(rnd() * 6)) pines.push([x, 14 + Math.floor(rnd() * 8), 12 + Math.floor(rnd() * 7)]);
@@ -182,42 +208,57 @@
       fence(30, 118, 96); fence(282, 372, 96);
       for (const [a, b, y] of [[30, 118, 95], [282, 372, 95]]) for (let x = a + 3; x < b; x += 6) this.lights.push({ x, y: y + ((x / 6) % 2 ? 1 : 0), col: LIGHT_COLS[this.lights.length % 5] });
       // buildings
-      building(c, 30, 22, 90, 52, { wall: '#8a5630', wallDark: '#74472a', roof: '#a12a24', roofDark: '#7a1d18', awning: true }, this, rnd);
-      building(c, 150, 8, 100, 60, { wall: '#7a4a2a', wallDark: '#653c22', roof: '#b8322a', roofDark: '#86201a', door: '#5a1a14', wreath: true }, this, rnd);
-      building(c, 285, 24, 90, 50, { wall: '#6e4224', wallDark: '#5a3620', roof: '#6b3a22', roofDark: '#4a2614' }, this, rnd);
-      building(c, 26, 150, 94, 50, { wall: '#8a5630', wallDark: '#74472a', roof: '#2e6b45', roofDark: '#1f4d31' }, this, rnd);
-      building(c, 128, 160, 72, 44, { wall: '#7d5a3c', wallDark: '#664830', roof: '#2f4f7a', roofDark: '#203858', chimney: false }, this, rnd);
+      if (!buildingPic(c, 'workshop', 30, 22, 90, 52, this))
+        building(c, 30, 22, 90, 52, { wall: '#8a5630', wallDark: '#74472a', roof: '#a12a24', roofDark: '#7a1d18', awning: true }, this, rnd);
+      if (!buildingPic(c, 'office', 150, 8, 100, 60, this))
+        building(c, 150, 8, 100, 60, { wall: '#7a4a2a', wallDark: '#653c22', roof: '#b8322a', roofDark: '#86201a', door: '#5a1a14', wreath: true }, this, rnd);
+      const stablePic = buildingPic(c, 'stable', 285, 24, 90, 50, this);
+      if (!stablePic) building(c, 285, 24, 90, 50, { wall: '#6e4224', wallDark: '#5a3620', roof: '#6b3a22', roofDark: '#4a2614' }, this, rnd);
+      if (!buildingPic(c, 'qc', 26, 150, 94, 50, this))
+        building(c, 26, 150, 94, 50, { wall: '#8a5630', wallDark: '#74472a', roof: '#2e6b45', roofDark: '#1f4d31' }, this, rnd);
+      if (!buildingPic(c, 'archive', 128, 160, 72, 44, this))
+        building(c, 128, 160, 72, 44, { wall: '#7d5a3c', wallDark: '#664830', roof: '#2f4f7a', roofDark: '#203858', chimney: false }, this, rnd);
       // snowman, holly along the fences, gifts piled by the doors
       snowman(c, 106, 140);
       for (const x of [50, 92, 302, 350]) holly(c, x, 104, rnd);
       for (const [x, y, n] of [[40, 80, 4], [112, 80, 3], [176, 76, 5], [228, 76, 5], [292, 80, 3], [366, 80, 4], [116, 204, 3], [32, 204, 3], [196, 206, 2]]) giftPile(c, x, y, n, rnd);
       // stable stalls with reindeer peeking
-      for (let i = 0; i < 3; i++) { const sx = 296 + i * 24; R(c, sx, 52, 18, 22, '#2a180e'); R(c, sx, 62, 18, 2, '#8a5630'); reindeer(c, sx + 7, 70, 0, i); }
+      if (!stablePic) for (let i = 0; i < 3; i++) { const sx = 296 + i * 24; R(c, sx, 52, 18, 22, '#2a180e'); R(c, sx, 62, 18, 2, '#8a5630'); reindeer(c, sx + 7, 70, 0, i); }
       // red carpet + santa desk area
       R(c, 188, 72, 24, 2, '#a59fb0'); R(c, 186, 75, 28, 2, '#8c8496'); R(c, 184, 78, 32, 2, '#a59fb0');
       R(c, 194, 68, 12, 12, '#b8322a'); R(c, 194, 68, 1, 12, '#e7b142'); R(c, 205, 68, 1, 12, '#e7b142');
       // mailbox
-      R(c, 237, 196, 2, 10, '#4a2a18'); R(c, 233, 190, 10, 7, '#d8443a'); R(c, 233, 190, 10, 1, '#fff'); R(c, 234, 193, 8, 1, '#8f1f1a');
+      if (!(PIC && PIC(c, 'prop_mailbox', 238, 206))) { R(c, 237, 196, 2, 10, '#4a2a18'); R(c, 233, 190, 10, 7, '#d8443a'); R(c, 233, 190, 10, 1, '#fff'); R(c, 234, 193, 8, 1, '#8f1f1a'); }
       // central tree + presents
       PX.ellipse(c, 200, 150, 30, 11, '#7d7690'); PX.ellipse(c, 200, 149, 28, 9, '#e6ebf7');
-      PX.pine(c, 200, 151, 46, { dark: '#1a4d33', mid: '#24693f' });
-      for (let i = 0; i < 18; i++) { const k = .1 + rnd() * .85, yy = Math.round(106 + k * 40), hw = 2 + k * 14; R(c, Math.round(200 + (rnd() * 2 - 1) * hw), yy, 2, 2, ['#d8443a', '#e7b142', '#6fd3ff', '#ff9ad5'][i % 4]); }
-      for (let i = 0; i < 34; i++) { const k = rnd(), yy = 106 + k * 40, hw = 2 + k * 15; this.treeLights.push({ x: 200 + (rnd() * 2 - 1) * hw, y: yy, col: LIGHT_COLS[i % 5] }); }
+      // the HD style's picture has its own baubles, lights and star: only a twinkle goes on the star
+      const treePic = this.drawPic && this.drawPic(c, 'tree', 200, 153);
+      if (treePic) this.treeStar = { x: 200, y: treePic.y + 3.8 };
+      else {
+        PX.pine(c, 200, 151, 46, { dark: '#1a4d33', mid: '#24693f' });
+        for (let i = 0; i < 18; i++) { const k = .1 + rnd() * .85, yy = Math.round(106 + k * 40), hw = 2 + k * 14; R(c, Math.round(200 + (rnd() * 2 - 1) * hw), yy, 2, 2, ['#d8443a', '#e7b142', '#6fd3ff', '#ff9ad5'][i % 4]); }
+        for (let i = 0; i < 34; i++) { const k = rnd(), yy = 106 + k * 40, hw = 2 + k * 15; this.treeLights.push({ x: 200 + (rnd() * 2 - 1) * hw, y: yy, col: LIGHT_COLS[i % 5] }); }
+      }
       for (const [x, y, w, h, col] of [[176, 146, 7, 6, '#d8443a'], [184, 150, 6, 5, '#3a7bd5'], [190, 152, 8, 6, '#e7b142'], [205, 151, 7, 6, '#2f9a57'],
         [212, 147, 6, 6, '#d8443a'], [218, 150, 7, 5, '#9b59b6'], [198, 154, 6, 4, '#ff9ad5'], [180, 154, 5, 4, '#2f9a57'], [214, 155, 6, 4, '#3a7bd5']]) gift(c, x, y, w, h, col);
       // campfire + log seats (cocoa break spot)
-      this.fire = { x: 250, y: 160 };
-      PX.ellipse(c, 250, 161, 9, 4, '#4a3a3a'); PX.ellipse(c, 250, 161, 7, 3, '#2a1c1c');
-      for (let i = 0; i < 8; i++) { const k = i / 8 * Math.PI * 2; R(c, 250 + Math.cos(k) * 8 - 1, 161 + Math.sin(k) * 3.5 - 1, 3, 2, i % 2 ? '#8c8496' : '#a59fb0'); }
-      R(c, 245, 160, 10, 2, '#6b3e22'); R(c, 247, 158, 6, 2, '#7d4c28');
+      // a fire picture has its own flames: then only the glow flickers (drawWeather), drawFire stays out
+      this.fire = { x: 250, y: 160, pic: !!(PIC && PIC(c, 'prop_campfire', 250, 165)) };
+      if (!this.fire.pic) {
+        PX.ellipse(c, 250, 161, 9, 4, '#4a3a3a'); PX.ellipse(c, 250, 161, 7, 3, '#2a1c1c');
+        for (let i = 0; i < 8; i++) { const k = i / 8 * Math.PI * 2; R(c, 250 + Math.cos(k) * 8 - 1, 161 + Math.sin(k) * 3.5 - 1, 3, 2, i % 2 ? '#8c8496' : '#a59fb0'); }
+        R(c, 245, 160, 10, 2, '#6b3e22'); R(c, 247, 158, 6, 2, '#7d4c28');
+      }
       for (const [x, y] of [[234, 166], [262, 166]]) { R(c, x - 5, y - 1, 10, 4, '#24160f'); R(c, x - 4, y, 8, 2, '#8a5630'); R(c, x - 4, y, 1, 2, '#c8955a'); R(c, x + 3, y, 1, 2, '#c8955a'); R(c, x - 4, y - 1, 8, 1, '#e6ebf7'); }
       // benches + lamps
-      for (const [x, y] of [[150, 112], [240, 112]]) { R(c, x, y, 12, 3, '#7d4c28'); R(c, x, y - 3, 12, 2, '#6e4224'); R(c, x + 1, y + 3, 1, 2, '#3b2212'); R(c, x + 10, y + 3, 1, 2, '#3b2212'); R(c, x, y - 4, 12, 1, '#fff'); }
+      for (const [x, y] of [[150, 112], [240, 112]]) if (!(PIC && PIC(c, 'prop_bench', x + 6, y + 5))) { R(c, x, y, 12, 3, '#7d4c28'); R(c, x, y - 3, 12, 2, '#6e4224'); R(c, x + 1, y + 3, 1, 2, '#3b2212'); R(c, x + 10, y + 3, 1, 2, '#3b2212'); R(c, x, y - 4, 12, 1, '#fff'); }
       this.lamps = [[126, 102], [274, 102], [128, 172], [272, 172], [28, 100], [372, 100]];
-      for (const [x, y] of this.lamps) lamp(c, x, y);
+      this.lampPic = this.lamps.map(([x, y]) => lamp(c, x, y)).some(Boolean);
       // delivery deck
-      R(c, 276, 158, 120, 66, '#9a6438');
-      for (let y = 160; y < 224; y += 4) R(c, 276, y, 120, 1, '#865330');
+      if (!(this.drawFloor && this.drawFloor(c, 276, 158, 120, 66))) {
+        R(c, 276, 158, 120, 66, '#9a6438');
+        for (let y = 160; y < 224; y += 4) R(c, 276, y, 120, 1, '#865330');
+      }
       R(c, 276, 158, 120, 2, '#6e4224');
       fence(298, 394, 156);
       // wrap table
@@ -242,14 +283,17 @@
 
     drawAmbient(c, t) {
       // warm window + lamp glow
-      for (const [x, y] of this.lamps) { R(c, x - 1, y - 22, 4, 5, '#ffe9a8'); R(c, x, y - 21, 2, 2, '#ffffff'); }
+      if (!this.lampPic) for (const [x, y] of this.lamps) { R(c, x - 1, y - 22, 4, 5, '#ffe9a8'); R(c, x, y - 21, 2, 2, '#ffffff'); }
       // blinking string lights
       this.lights.forEach((l, i) => { if (Math.sin(t * 2.4 + i * 1.7) > -.3) { R(c, l.x, l.y, 2, 2, l.col); R(c, l.x, l.y, 1, 1, '#fff'); } else R(c, l.x, l.y, 2, 2, '#4a3a5a'); });
       this.treeLights.forEach((l, i) => { if (Math.sin(t * 3 + i) > -.2) R(c, l.x, l.y, 1, 1, l.col); });
-      this.drawFire(c, t);
+      if (!this.fire.pic) this.drawFire(c, t);
       // star
       const s = Math.sin(t * 4) > 0;
-      R(c, 198, 99, 5, 5, '#ffd54a'); R(c, 199, 100, 3, 3, '#fff3b0'); R(c, 200, s ? 95 : 96, 1, s ? 13 : 11, '#ffe98a'); R(c, s ? 194 : 195, 101, s ? 13 : 11, 1, '#ffe98a');
+      if (this.treeStar) {
+        const { x, y } = this.treeStar, a = .45 + .35 * Math.sin(t * 4), r = s ? 6 : 4.5;
+        c.fillStyle = `rgba(255,240,170,${a})`; c.fillRect(x - .25, y - r, .5, r * 2); c.fillRect(x - r, y - .25, r * 2, .5);
+      } else { R(c, 198, 99, 5, 5, '#ffd54a'); R(c, 199, 100, 3, 3, '#fff3b0'); R(c, 200, s ? 95 : 96, 1, s ? 13 : 11, '#ffe98a'); R(c, s ? 194 : 195, 101, s ? 13 : 11, 1, '#ffe98a'); }
       // chimney smoke
       for (const ch of this.chimneys) for (let i = 0; i < 4; i++) {
         const k = ((t * .35 + i / 4) % 1);
