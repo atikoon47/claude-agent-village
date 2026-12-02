@@ -107,6 +107,7 @@ SCENERY = {
         'office': ('office.webp', 106),  # Santa's Office: the old one was 100 wide plus a 5 px roof overhang each side
         'workshop': ('workshop.webp', 98),   # the toy workshop (Edit/Write): old one 90 wide + overhang
         'stable': ('stable.webp', 98),       # Reindeer Scouts (web search): the reindeer stable
+        'qc': ('qc.png', 100),               # Quality Control (Bash/Test): the toy testing house (drawn smoke painted out)
     },
     'market': {
         'raft': ('raft.webp', 70),       # the waiting raft (แพพักรองาน): deck 68 wide in the world

@@ -11,6 +11,7 @@
     office: { wins: [.14, .27, .73, .86], winY: .7, chimney: [.78, .06] },
     workshop: { wins: [.18, .81], winY: .74, chimney: [.73, .01] },
     stable: { wins: [.16, .5, .74], winY: .62 },          // window, the open stable door, the lantern
+    qc: { wins: [.07, .42, .7, .88], winY: .64, chimney: [.69, .02] },
   };
   // a building as a picture, centred on the old one with the same bottom; false when there is none (pixel style)
   function buildingPic(c, name, x, y, w, h, th) {
@@ -204,7 +205,8 @@
         building(c, 150, 8, 100, 60, { wall: '#7a4a2a', wallDark: '#653c22', roof: '#b8322a', roofDark: '#86201a', door: '#5a1a14', wreath: true }, this, rnd);
       const stablePic = buildingPic(c, 'stable', 285, 24, 90, 50, this);
       if (!stablePic) building(c, 285, 24, 90, 50, { wall: '#6e4224', wallDark: '#5a3620', roof: '#6b3a22', roofDark: '#4a2614' }, this, rnd);
-      building(c, 26, 150, 94, 50, { wall: '#8a5630', wallDark: '#74472a', roof: '#2e6b45', roofDark: '#1f4d31' }, this, rnd);
+      if (!buildingPic(c, 'qc', 26, 150, 94, 50, this))
+        building(c, 26, 150, 94, 50, { wall: '#8a5630', wallDark: '#74472a', roof: '#2e6b45', roofDark: '#1f4d31' }, this, rnd);
       building(c, 128, 160, 72, 44, { wall: '#7d5a3c', wallDark: '#664830', roof: '#2f4f7a', roofDark: '#203858', chimney: false }, this, rnd);
       // snowman, holly along the fences, gifts piled by the doors
       snowman(c, 106, 140);
