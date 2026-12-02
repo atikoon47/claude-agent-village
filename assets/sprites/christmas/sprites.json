@@ -87,9 +87,57 @@
   "ay": 20,
   "density": 1
  },
+ "lead_stamp": {
+  "w": 16,
+  "h": 21,
+  "frames": 3,
+  "ax": 6,
+  "ay": 19,
+  "density": 1
+ },
+ "lead_wave": {
+  "w": 17,
+  "h": 21,
+  "frames": 3,
+  "ax": 7,
+  "ay": 20,
+  "density": 1
+ },
+ "lead_walk": {
+  "w": 16,
+  "h": 22,
+  "frames": 3,
+  "ax": 7,
+  "ay": 21,
+  "density": 1
+ },
  "lead_idle@4x": {
   "w": 60,
   "h": 84,
+  "frames": 3,
+  "ax": 27,
+  "ay": 83,
+  "density": 4
+ },
+ "lead_stamp@4x": {
+  "w": 65,
+  "h": 82,
+  "frames": 3,
+  "ax": 26,
+  "ay": 79,
+  "density": 4
+ },
+ "lead_wave@4x": {
+  "w": 68,
+  "h": 87,
+  "frames": 3,
+  "ax": 30,
+  "ay": 86,
+  "density": 4
+ },
+ "lead_walk@4x": {
+  "w": 65,
+  "h": 85,
   "frames": 3,
   "ax": 27,
   "ay": 83,

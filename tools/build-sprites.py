@@ -83,6 +83,9 @@ THEMES = {
         # is far too small: each strip gets a size factor that makes him ~21 px tall (elves are 19)
         'lead_': ('santa', {
             'idle': ('idle.webp', None, .055),
+            'stamp': ('stamp.webp', None, .032),     # stamp raised, pressed on the letter, red mark
+            'wave': ('wave.webp', None, .051),
+            'walk': ('walk.webp', None, .052),       # side view facing right
         }, 'red', False),
     },
 }
