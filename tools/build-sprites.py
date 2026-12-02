@@ -23,7 +23,9 @@ HEAD_H = 8                      # hat top to shirt collar, in world px (drawn sp
 KEY = [(255, 0, 255), (192, 0, 192), (128, 0, 128)]   # shirt light / mid / shadow
 # theme -> character prefix -> (folder in <theme>/src, {sheet name: (source file, frames to keep or None for all,
 #                                optional size factor when one strip's proportions differ)},
-#                                optional shirt kind, optional recolour)
+#                                optional shirt kind, optional recolour, optional height)
+# height: scale by the whole figure (hat top to soles, median over frames) to this many world px instead of by
+# head height, for a character whose hat is the shirt's colour (Santa) so the collar can't be found
 # Output sheets are named <prefix><sheet>, e.g. merchant_boat_paddle.png. Each character gets its own palette.
 # A new theme (christmas, kitchen): add an entry here, put the strips in assets/sprites/<theme>/src/<character>/,
 # and give the theme an HD style (registerStyle) like themes/floating-market-sprite.js.
@@ -79,14 +81,14 @@ THEMES = {
             'ask': ('ask.png', None),          # waving a sealed letter at Santa (faces right; flipped in code), 2 rows stacked
             'error': ('error.webp', None),     # the toy train breaks: wheel pops off, falls apart, pieces at the feet
         }),
-        # Santa, the elves' boss: own colours, never recoloured. His red hat reads as the collar, so head height
-        # is far too small: each strip gets a size factor that makes him ~21 px tall (elves are 19)
+        # Santa, the elves' boss: own colours, never recoloured. His red hat reads as the collar, so he is
+        # scaled by his whole height instead: 21 px (elves are 19)
         'lead_': ('santa', {
-            'idle': ('idle.webp', None, .055),
-            'stamp': ('stamp.webp', None, .032),     # stamp raised, pressed on the letter, red mark
-            'wave': ('wave.webp', None, .051),
-            'walk': ('walk.webp', None, .052),       # side view facing right
-        }, 'red', False),
+            'idle': ('idle.webp', None),
+            'stamp': ('stamp.webp', None),           # stamp raised, pressed on the letter, red mark
+            'wave': ('wave.webp', None),
+            'walk': ('walk.webp', None),             # side view facing right
+        }, 'red', False, 21),
     },
 }
 
@@ -267,13 +269,15 @@ def build_theme(theme, characters):
     out, src = os.path.join(ROOT, theme), os.path.join(ROOT, theme, 'src')
     meta = {}
     for prefix, (sub, sheets, *opt) in characters.items():
-        shirt_kind, recolor = (opt + ['magenta', True][len(opt):]) if opt else ('magenta', True)
+        shirt_kind, recolor, tall = opt + ['magenta', True, None][len(opt):]
         strips = {}
         for name, (f, pick, *size) in sheets.items():
             rgb, mask = load(os.path.join(src, sub, f))
             fr = frames(mask, props=True)
             if pick: fr = [fr[i] for i in pick]
-            k = HEAD_H / np.median([head_height(rgb, m, shirt_kind) for m in fr]) * (size[0] if size else 1)
+            if tall: k = tall / np.median([np.ptp(np.nonzero(m.any(1))[0]) + 1 for m in fr])
+            else: k = HEAD_H / np.median([head_height(rgb, m, shirt_kind) for m in fr])
+            k *= size[0] if size else 1
             strips[prefix + name] = (rgb, fr, k)
         build(strips, 1, 28, meta, out, shirt_kind, recolor)
         build(strips, HD, 128, meta, out, shirt_kind, recolor)

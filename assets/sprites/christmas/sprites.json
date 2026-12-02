@@ -80,23 +80,23 @@
   "density": 4
  },
  "lead_idle": {
-  "w": 15,
+  "w": 16,
+  "h": 21,
+  "frames": 3,
+  "ax": 7,
+  "ay": 20,
+  "density": 1
+ },
+ "lead_stamp": {
+  "w": 17,
   "h": 21,
   "frames": 3,
   "ax": 6,
   "ay": 20,
   "density": 1
  },
- "lead_stamp": {
-  "w": 16,
-  "h": 21,
-  "frames": 3,
-  "ax": 6,
-  "ay": 19,
-  "density": 1
- },
  "lead_wave": {
-  "w": 17,
+  "w": 16,
   "h": 21,
   "frames": 3,
   "ax": 7,
@@ -120,19 +120,19 @@
   "density": 4
  },
  "lead_stamp@4x": {
-  "w": 65,
-  "h": 82,
+  "w": 67,
+  "h": 85,
   "frames": 3,
-  "ax": 26,
-  "ay": 79,
+  "ax": 27,
+  "ay": 83,
   "density": 4
  },
  "lead_wave@4x": {
-  "w": 68,
-  "h": 87,
+  "w": 66,
+  "h": 86,
   "frames": 3,
-  "ax": 30,
-  "ay": 86,
+  "ax": 29,
+  "ay": 85,
   "density": 4
  },
  "lead_walk@4x": {
