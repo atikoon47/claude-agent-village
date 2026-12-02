@@ -142,5 +142,21 @@
   "ax": 27,
   "ay": 83,
   "density": 4
+ },
+ "office": {
+  "w": 106,
+  "h": 66,
+  "frames": 1,
+  "ax": 0,
+  "ay": 65,
+  "density": 1
+ },
+ "office@4x": {
+  "w": 424,
+  "h": 263,
+  "frames": 1,
+  "ax": 0,
+  "ay": 262,
+  "density": 4
  }
 }

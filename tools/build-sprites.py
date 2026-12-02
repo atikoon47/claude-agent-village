@@ -103,6 +103,9 @@ THEMES = {
 #   [(name, {'w' or 'h': world px}), ...]   a sheet of separate props in reading order: each becomes its own
 #               picture <name>, sized by width or height (the entry's own name and width are unused)
 SCENERY = {
+    'christmas': {
+        'office': ('office.webp', 106),  # Santa's Office: the old one was 100 wide plus a 5 px roof overhang each side
+    },
     'market': {
         'raft': ('raft.webp', 70),       # the waiting raft (แพพักรองาน): deck 68 wide in the world
         'house_read': ('house_read.webp', 84),   # the library shop (ห้องสมุดร้านค้า) on the top bank
