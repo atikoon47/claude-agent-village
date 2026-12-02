@@ -238,5 +238,21 @@
   "ax": 0,
   "ay": 85,
   "density": 4
+ },
+ "tree": {
+  "w": 34,
+  "h": 54,
+  "frames": 1,
+  "ax": 0,
+  "ay": 53,
+  "density": 1
+ },
+ "tree@4x": {
+  "w": 136,
+  "h": 216,
+  "frames": 1,
+  "ax": 0,
+  "ay": 215,
+  "density": 4
  }
 }

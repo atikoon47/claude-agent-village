@@ -162,7 +162,7 @@
 
     drawStatic(c) {
       const rnd = PX.rng(2512);
-      this.lights = []; this.glows = []; this.chimneys = []; this.treeLights = [];
+      this.lights = []; this.glows = []; this.chimneys = []; this.treeLights = []; this.treeStar = null;
       // snow ground
       R(c, 0, 0, 400, 240, '#c9d1ea');
       PX.speckle(c, 0, 0, 400, 240, ['#b6c0de', '#dbe2f3', '#bfc8e4', '#e6ebf7'], .07, rnd);
@@ -223,9 +223,14 @@
       R(c, 237, 196, 2, 10, '#4a2a18'); R(c, 233, 190, 10, 7, '#d8443a'); R(c, 233, 190, 10, 1, '#fff'); R(c, 234, 193, 8, 1, '#8f1f1a');
       // central tree + presents
       PX.ellipse(c, 200, 150, 30, 11, '#7d7690'); PX.ellipse(c, 200, 149, 28, 9, '#e6ebf7');
-      PX.pine(c, 200, 151, 46, { dark: '#1a4d33', mid: '#24693f' });
-      for (let i = 0; i < 18; i++) { const k = .1 + rnd() * .85, yy = Math.round(106 + k * 40), hw = 2 + k * 14; R(c, Math.round(200 + (rnd() * 2 - 1) * hw), yy, 2, 2, ['#d8443a', '#e7b142', '#6fd3ff', '#ff9ad5'][i % 4]); }
-      for (let i = 0; i < 34; i++) { const k = rnd(), yy = 106 + k * 40, hw = 2 + k * 15; this.treeLights.push({ x: 200 + (rnd() * 2 - 1) * hw, y: yy, col: LIGHT_COLS[i % 5] }); }
+      // the HD style's picture has its own baubles, lights and star: only a twinkle goes on the star
+      const treePic = this.drawPic && this.drawPic(c, 'tree', 200, 153);
+      if (treePic) this.treeStar = { x: 200, y: treePic.y + 3.8 };
+      else {
+        PX.pine(c, 200, 151, 46, { dark: '#1a4d33', mid: '#24693f' });
+        for (let i = 0; i < 18; i++) { const k = .1 + rnd() * .85, yy = Math.round(106 + k * 40), hw = 2 + k * 14; R(c, Math.round(200 + (rnd() * 2 - 1) * hw), yy, 2, 2, ['#d8443a', '#e7b142', '#6fd3ff', '#ff9ad5'][i % 4]); }
+        for (let i = 0; i < 34; i++) { const k = rnd(), yy = 106 + k * 40, hw = 2 + k * 15; this.treeLights.push({ x: 200 + (rnd() * 2 - 1) * hw, y: yy, col: LIGHT_COLS[i % 5] }); }
+      }
       for (const [x, y, w, h, col] of [[176, 146, 7, 6, '#d8443a'], [184, 150, 6, 5, '#3a7bd5'], [190, 152, 8, 6, '#e7b142'], [205, 151, 7, 6, '#2f9a57'],
         [212, 147, 6, 6, '#d8443a'], [218, 150, 7, 5, '#9b59b6'], [198, 154, 6, 4, '#ff9ad5'], [180, 154, 5, 4, '#2f9a57'], [214, 155, 6, 4, '#3a7bd5']]) gift(c, x, y, w, h, col);
       // campfire + log seats (cocoa break spot)
@@ -272,7 +277,10 @@
       this.drawFire(c, t);
       // star
       const s = Math.sin(t * 4) > 0;
-      R(c, 198, 99, 5, 5, '#ffd54a'); R(c, 199, 100, 3, 3, '#fff3b0'); R(c, 200, s ? 95 : 96, 1, s ? 13 : 11, '#ffe98a'); R(c, s ? 194 : 195, 101, s ? 13 : 11, 1, '#ffe98a');
+      if (this.treeStar) {
+        const { x, y } = this.treeStar, a = .45 + .35 * Math.sin(t * 4), r = s ? 6 : 4.5;
+        c.fillStyle = `rgba(255,240,170,${a})`; c.fillRect(x - .25, y - r, .5, r * 2); c.fillRect(x - r, y - .25, r * 2, .5);
+      } else { R(c, 198, 99, 5, 5, '#ffd54a'); R(c, 199, 100, 3, 3, '#fff3b0'); R(c, 200, s ? 95 : 96, 1, s ? 13 : 11, '#ffe98a'); R(c, s ? 194 : 195, 101, s ? 13 : 11, 1, '#ffe98a'); }
       // chimney smoke
       for (const ch of this.chimneys) for (let i = 0; i < 4; i++) {
         const k = ((t * .35 + i / 4) % 1);

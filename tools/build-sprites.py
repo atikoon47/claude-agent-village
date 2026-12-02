@@ -110,6 +110,7 @@ SCENERY = {
         'qc': ('qc.png', 100),               # Quality Control (Bash/Test): the toy testing house (drawn smoke painted out)
         'archive': ('archive.webp', 66),     # Wish List Archive (Read/Grep): tall, so narrower than the old 72
         'sleigh': ('sleigh.webp', 72),       # the carrier: Santa's sleigh and two reindeer, empty (gifts drawn by code)
+        'tree': ('tree.png', 34),            # the big tree in the plaza, star to tree box
     },
     'market': {
         'raft': ('raft.webp', 70),       # the waiting raft (แพพักรองาน): deck 68 wide in the world
