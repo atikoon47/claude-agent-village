@@ -4,13 +4,14 @@
    the pixel buildings one by one (christmas.js buildingPic). */
 (() => {
   const C = THEMES.christmas;
-  const { SHEETS, blit, drawPic } = spriteKit('assets/sprites/christmas/');
+  const { SHEETS, blit, drawPic, drawTile } = spriteKit('assets/sprites/christmas/');
   const GIFT_COLS = ['#ff5a4e', '#ffd54a', '#6fd3ff', '#9fe0a8', '#ff9ad5'];   // the pixel theme's fairy-light colours
 
   registerStyle('christmas', 'hd', {
     ...C,
     hdScene: true,      // the scene is drawn at screen resolution, so building pictures keep their detail
     drawPic,            // christmas.js draws a building's picture in place of its pixel one when there is one
+    drawFloor: (c, x, y, w, h) => drawTile(c, 'planks', x, y, w, h),   // the delivery deck's planks
     drawChar(c, a, frame, t) {
       const scale = a.isSub ? .75 : 1;   // helpers ("%s Jr.") are small elves
       let flip = a.flip;

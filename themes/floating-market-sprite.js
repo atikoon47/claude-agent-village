@@ -8,7 +8,7 @@
   const RAFT = { x: 80, y: 108, w: 68, h: 22 };
   const onRaft = (x, y) => x >= RAFT.x && x <= RAFT.x + RAFT.w && y >= RAFT.y - 2 && y <= RAFT.y + RAFT.h;
 
-  const { SHEETS, sub, drawPic, blit } = spriteKit('assets/sprites/market/');
+  const { SHEETS, sub, drawPic, drawTile, blit } = spriteKit('assets/sprites/market/');
 
   // the waiting raft as one picture, its bottom-left on the code-drawn raft's (r = RAFT); false until loaded
   function drawRaft(c, r) {
@@ -48,13 +48,7 @@
     return true;
   }
   // boardwalk planks: the seamless plank tile filling a world rectangle
-  function drawFloor(c, x, y, w, h) {
-    const s = SHEETS[c.getTransform().a > 1.5 ? 'planks@4x' : 'planks']; if (!s) return false;
-    const p = c.createPattern(s.img, 'repeat'), k = 1 / s.density;
-    p.setTransform(new DOMMatrix([k, 0, 0, k, 0, 0]));
-    c.fillStyle = p; c.fillRect(x, y, w, h);
-    return true;
-  }
+  const drawFloor = (c, x, y, w, h) => drawTile(c, 'planks', x, y, w, h);
   // crew slots (js/engine.js CREW: Bobby, Lily, Max, Momo, Pip, Juni, Cocoa) drawn as the vendor man in the
   // mixed theme. Sub-agents and numbered names ("Max น้อย", "Bobby 2") share their slot, so they match.
   const MEN = new Set([0, 2, 4]);

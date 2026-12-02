@@ -100,6 +100,7 @@ THEMES = {
 #   'opaque'    a full-bleed picture (backdrop, texture): no green keying, nothing transparent
 #   (x0, x1)    keep only these source columns (e.g. trim the edges of a backdrop that gets repeated)
 #   {'gain': (r, g, b)}   multiply the colours (warm up a texture that came out grey)
+#   {'sat': k}            scale the colourfulness by k (calm down a texture that came out too busy)
 #   [(name, {'w' or 'h': world px}), ...]   a sheet of separate props in reading order: each becomes its own
 #               picture <name>, sized by width or height (the entry's own name and width are unused)
 SCENERY = {
@@ -111,6 +112,7 @@ SCENERY = {
         'archive': ('archive.webp', 66),     # Wish List Archive (Read/Grep): tall, so narrower than the old 72
         'sleigh': ('sleigh.webp', 72),       # the carrier: Santa's sleigh and two reindeer, empty (gifts drawn by code)
         'tree': ('tree.png', 34),            # the big tree in the plaza, star to tree box
+        'planks': ('planks.webp', 64, 'opaque', {'sat': .6}),   # the delivery deck, tiled
         'props': ('props.webp', None, [('prop_snowman', {'h': 31}), ('prop_bench', {'w': 16}), ('prop_lamp', {'h': 28}),
                                        ('prop_mailbox', {'h': 17}), ('prop_campfire', {'w': 14}), ('prop_pond', {'w': 50})]),
     },
@@ -297,8 +299,11 @@ def build_theme(theme, characters):
         if 'opaque' in kind:
             rgb = np.array(Image.open(os.path.join(src, 'scene', f)).convert('RGB'))
             mask = np.ones(rgb.shape[:2], np.uint8)
-        gain = next((k['gain'] for k in kind if isinstance(k, dict)), None)
-        if gain: rgb = (rgb.astype(np.float32) * np.array(gain)).clip(0, 255).astype(np.uint8)
+        opts = next((k for k in kind if isinstance(k, dict)), {})
+        if 'gain' in opts: rgb = (rgb.astype(np.float32) * np.array(opts['gain'])).clip(0, 255).astype(np.uint8)
+        if 'sat' in opts:
+            f = rgb.astype(np.float32); grey = f @ np.array([.299, .587, .114], np.float32)
+            rgb = (grey[..., None] + (f - grey[..., None]) * opts['sat']).clip(0, 255).astype(np.uint8)
         crop = next((k for k in kind if isinstance(k, tuple)), None)
         if crop: mask[:, :crop[0]] = 0; mask[:, crop[1]:] = 0
         ys, xs = np.nonzero(mask)

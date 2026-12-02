@@ -46,6 +46,15 @@ function spriteKit(dir) {
     return { x: l, y: t };
   }
 
+  // a tileable texture picture (SCENERY 'opaque') repeated over a world rect at its world size; false until loaded
+  function drawTile(c, name, x, y, w, h) {
+    const s = SHEETS[c.getTransform().a > 1.5 ? name + '@4x' : name]; if (!s) return false;
+    const p = c.createPattern(s.img, 'repeat'), k = 1 / s.density;
+    p.setTransform(new DOMMatrix([k, 0, 0, k, 0, 0]));
+    c.fillStyle = p; c.fillRect(x, y, w, h);
+    return true;
+  }
+
   // draw frame `f` of sheet `name`, its bottom-centre at world (x, y). With hd, the 4x sheet goes on the
   // high-res layer (c.hd) at the same world size, so the sprite keeps 4x the detail.
   // clipY: nothing below this world y is drawn (a stall counter hides the legs)
@@ -61,5 +70,5 @@ function spriteKit(dir) {
     c.restore(); if (clipY != null) c.restore(); return true;
   }
 
-  return { SHEETS, sheetFor, sub, drawPic, blit };
+  return { SHEETS, sheetFor, sub, drawPic, drawTile, blit };
 }

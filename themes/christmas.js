@@ -255,8 +255,10 @@
       this.lamps = [[126, 102], [274, 102], [128, 172], [272, 172], [28, 100], [372, 100]];
       this.lampPic = this.lamps.map(([x, y]) => lamp(c, x, y)).some(Boolean);
       // delivery deck
-      R(c, 276, 158, 120, 66, '#9a6438');
-      for (let y = 160; y < 224; y += 4) R(c, 276, y, 120, 1, '#865330');
+      if (!(this.drawFloor && this.drawFloor(c, 276, 158, 120, 66))) {
+        R(c, 276, 158, 120, 66, '#9a6438');
+        for (let y = 160; y < 224; y += 4) R(c, 276, y, 120, 1, '#865330');
+      }
       R(c, 276, 158, 120, 2, '#6e4224');
       fence(298, 394, 156);
       // wrap table
