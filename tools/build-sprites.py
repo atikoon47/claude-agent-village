@@ -79,6 +79,11 @@ THEMES = {
             'ask': ('ask.png', None),          # waving a sealed letter at Santa (faces right; flipped in code), 2 rows stacked
             'error': ('error.webp', None),     # the toy train breaks: wheel pops off, falls apart, pieces at the feet
         }),
+        # Santa, the elves' boss: own colours, never recoloured. His red hat reads as the collar, so head height
+        # is far too small: each strip gets a size factor that makes him ~21 px tall (elves are 19)
+        'lead_': ('santa', {
+            'idle': ('idle.webp', None, .055),
+        }, 'red', False),
     },
 }
 
