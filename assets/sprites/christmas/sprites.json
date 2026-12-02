@@ -206,5 +206,21 @@
   "ax": 0,
   "ay": 229,
   "density": 4
+ },
+ "archive": {
+  "w": 66,
+  "h": 62,
+  "frames": 1,
+  "ax": 0,
+  "ay": 61,
+  "density": 1
+ },
+ "archive@4x": {
+  "w": 264,
+  "h": 249,
+  "frames": 1,
+  "ax": 0,
+  "ay": 248,
+  "density": 4
  }
 }

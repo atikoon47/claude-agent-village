@@ -108,6 +108,7 @@ SCENERY = {
         'workshop': ('workshop.webp', 98),   # the toy workshop (Edit/Write): old one 90 wide + overhang
         'stable': ('stable.webp', 98),       # Reindeer Scouts (web search): the reindeer stable
         'qc': ('qc.png', 100),               # Quality Control (Bash/Test): the toy testing house (drawn smoke painted out)
+        'archive': ('archive.webp', 66),     # Wish List Archive (Read/Grep): tall, so narrower than the old 72
     },
     'market': {
         'raft': ('raft.webp', 70),       # the waiting raft (แพพักรองาน): deck 68 wide in the world
