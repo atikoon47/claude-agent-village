@@ -10,6 +10,7 @@
   const BUILDING_PICS = {
     office: { wins: [.14, .27, .73, .86], winY: .7, chimney: [.78, .06] },
     workshop: { wins: [.18, .81], winY: .74, chimney: [.73, .01] },
+    stable: { wins: [.16, .5, .74], winY: .62 },          // window, the open stable door, the lantern
   };
   // a building as a picture, centred on the old one with the same bottom; false when there is none (pixel style)
   function buildingPic(c, name, x, y, w, h, th) {
@@ -201,7 +202,8 @@
         building(c, 30, 22, 90, 52, { wall: '#8a5630', wallDark: '#74472a', roof: '#a12a24', roofDark: '#7a1d18', awning: true }, this, rnd);
       if (!buildingPic(c, 'office', 150, 8, 100, 60, this))
         building(c, 150, 8, 100, 60, { wall: '#7a4a2a', wallDark: '#653c22', roof: '#b8322a', roofDark: '#86201a', door: '#5a1a14', wreath: true }, this, rnd);
-      building(c, 285, 24, 90, 50, { wall: '#6e4224', wallDark: '#5a3620', roof: '#6b3a22', roofDark: '#4a2614' }, this, rnd);
+      const stablePic = buildingPic(c, 'stable', 285, 24, 90, 50, this);
+      if (!stablePic) building(c, 285, 24, 90, 50, { wall: '#6e4224', wallDark: '#5a3620', roof: '#6b3a22', roofDark: '#4a2614' }, this, rnd);
       building(c, 26, 150, 94, 50, { wall: '#8a5630', wallDark: '#74472a', roof: '#2e6b45', roofDark: '#1f4d31' }, this, rnd);
       building(c, 128, 160, 72, 44, { wall: '#7d5a3c', wallDark: '#664830', roof: '#2f4f7a', roofDark: '#203858', chimney: false }, this, rnd);
       // snowman, holly along the fences, gifts piled by the doors
@@ -209,7 +211,7 @@
       for (const x of [50, 92, 302, 350]) holly(c, x, 104, rnd);
       for (const [x, y, n] of [[40, 80, 4], [112, 80, 3], [176, 76, 5], [228, 76, 5], [292, 80, 3], [366, 80, 4], [116, 204, 3], [32, 204, 3], [196, 206, 2]]) giftPile(c, x, y, n, rnd);
       // stable stalls with reindeer peeking
-      for (let i = 0; i < 3; i++) { const sx = 296 + i * 24; R(c, sx, 52, 18, 22, '#2a180e'); R(c, sx, 62, 18, 2, '#8a5630'); reindeer(c, sx + 7, 70, 0, i); }
+      if (!stablePic) for (let i = 0; i < 3; i++) { const sx = 296 + i * 24; R(c, sx, 52, 18, 22, '#2a180e'); R(c, sx, 62, 18, 2, '#8a5630'); reindeer(c, sx + 7, 70, 0, i); }
       // red carpet + santa desk area
       R(c, 188, 72, 24, 2, '#a59fb0'); R(c, 186, 75, 28, 2, '#8c8496'); R(c, 184, 78, 32, 2, '#a59fb0');
       R(c, 194, 68, 12, 12, '#b8322a'); R(c, 194, 68, 1, 12, '#e7b142'); R(c, 205, 68, 1, 12, '#e7b142');

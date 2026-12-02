@@ -174,5 +174,21 @@
   "ax": 0,
   "ay": 230,
   "density": 4
+ },
+ "stable": {
+  "w": 98,
+  "h": 51,
+  "frames": 1,
+  "ax": 0,
+  "ay": 50,
+  "density": 1
+ },
+ "stable@4x": {
+  "w": 392,
+  "h": 202,
+  "frames": 1,
+  "ax": 0,
+  "ay": 201,
+  "density": 4
  }
 }
