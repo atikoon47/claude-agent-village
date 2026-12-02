@@ -5,12 +5,13 @@ const fs = require('fs'), path = require('path'), os = require('os');
 const DEFAULT = 5179;
 const CONFIG = path.join(os.homedir(), '.claude', 'agent-village', 'config.json');
 const valid = n => Number.isInteger(n) && n >= 1024 && n <= 65535;
-function readConfigPort() {
-  try { const n = +JSON.parse(fs.readFileSync(CONFIG, 'utf8')).port; return valid(n) ? n : null; } catch { return null; }
-}
+function readConfig() { try { const c = JSON.parse(fs.readFileSync(CONFIG, 'utf8')); return c && typeof c === 'object' ? c : {}; } catch { return {}; } }
+function readConfigPort() { const n = +readConfig().port; return valid(n) ? n : null; }
+// Shared secret the hooks send with every POST /hook (written by install.js). null = not installed yet.
+function getToken() { const t = readConfig().token; return typeof t === 'string' && t.length >= 32 ? t : null; }
 function getPort() {
   const env = +process.env.PORT;
   return valid(env) ? env : readConfigPort() || DEFAULT;
 }
-module.exports = { getPort, valid, CONFIG, DEFAULT };
+module.exports = { getPort, getToken, readConfig, valid, CONFIG, DEFAULT };
 if (require.main === module) process.stdout.write(String(getPort()));

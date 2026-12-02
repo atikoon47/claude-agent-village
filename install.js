@@ -1,6 +1,7 @@
 // Agent Village installer.
 //   node install.js           copy hooks/ to ~/.claude/agent-village and register them in ~/.claude/settings.json
-//   node install.js --port 6001  same, and use port 6001 instead of 5179 (saved in ~/.claude/agent-village/config.json)
+//   node install.js --port 6001  same, and use port 6001 instead of 5179 (saved in ~/.claude/agent-village/config.json,
+//                                together with the token the hooks use to talk to the server)
 //   node install.js --remove  take them out again
 // settings.json is backed up before every change. Only Agent Village's own entries are touched.
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -11,8 +12,8 @@ const target = path.join(claudeDir, 'agent-village');           // stable copy, 
 const targetFwd = target.split(path.sep).join('/');
 const FILES = ['hook.js', 'statusline.js'];
 const EVENTS = ['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PostToolUseFailure',
-  'Notification', 'SubagentStart', 'SubagentStop', 'Stop', 'PreCompact'];
-const { getPort, valid } = require('./port');
+  'Notification', 'PermissionRequest', 'SubagentStart', 'SubagentStop', 'Stop', 'PreCompact'];
+const { getPort, readConfig, valid } = require('./port');
 const isOurs = g => JSON.stringify(g).includes('agent-village/hook.js');
 
 // --port N: check it before touching anything.
@@ -43,7 +44,12 @@ if (process.argv.includes('--remove')) {
 
 fs.mkdirSync(target, { recursive: true });
 for (const f of FILES) fs.copyFileSync(path.join(__dirname, 'hooks', f), path.join(target, f));
-if (newPort) fs.writeFileSync(path.join(target, 'config.json'), JSON.stringify({ port: newPort }, null, 2) + '\n');
+// config.json holds the port and a random token the hooks send with each event, so no other program
+// on this machine can feed fake events to the page. Keep what is there; add a token if it has none.
+const cfg = readConfig();
+if (newPort) cfg.port = newPort;
+if (typeof cfg.token !== 'string' || cfg.token.length < 32) cfg.token = require('crypto').randomBytes(24).toString('hex');
+fs.writeFileSync(path.join(target, 'config.json'), JSON.stringify(cfg, null, 2) + '\n', { mode: 0o600 });
 
 s.hooks = s.hooks || {};
 for (const ev of EVENTS) {
@@ -55,4 +61,4 @@ else if (!String(s.statusLine.command).includes('agent-village')) console.log('Y
 save();
 const port = getPort();
 console.log(`Installed (port ${port}). Start the page with start.bat (or: npm start) and open http://localhost:${port}`);
-if (newPort) console.log('If Agent Village is already running, close it and start it again so it uses the new port.');
+console.log('If Agent Village is already running, close it and start it again so it picks up the new settings.');

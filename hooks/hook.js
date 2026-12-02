@@ -3,8 +3,10 @@
 // only talks to 127.0.0.1, and never sends file contents, diffs or command output.
 // It does send the first 120 chars of your prompt and the first 150 chars of Claude's final reply (shown on the local page).
 const http = require('http'), path = require('path');
-// Port comes from config.json next to this script (written by install.js --port), else 5179.
-const PORT = (() => { try { const n = +JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'config.json'), 'utf8')).port; return n >= 1024 && n <= 65535 ? n : 5179; } catch { return 5179; } })();
+// Port and token come from config.json next to this script (written by install.js); port defaults to 5179.
+const CFG = (() => { try { return JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'config.json'), 'utf8')) || {}; } catch { return {}; } })();
+const PORT = (n => n >= 1024 && n <= 65535 ? n : 5179)(+CFG.port);
+const TOKEN = typeof CFG.token === 'string' ? CFG.token : ''; // proves to the server that the event came from this hook
 let raw = '';
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', d => { if (raw.length < 2e6) raw += d; }).on('end', () => {
@@ -49,6 +51,6 @@ process.stdin.on('data', d => { if (raw.length < 2e6) raw += d; }).on('end', () 
   };
   const body = JSON.stringify(out);
   const req = http.request({ host: '127.0.0.1', port: PORT, path: '/hook', method: 'POST', timeout: 800,
-    headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) } }, r => r.resume());
+    headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body), 'x-agent-village-token': TOKEN } }, r => r.resume());
   req.on('error', () => { }); req.on('timeout', () => req.destroy()); req.end(body);
 });
