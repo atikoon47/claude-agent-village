@@ -158,5 +158,21 @@
   "ax": 0,
   "ay": 262,
   "density": 4
+ },
+ "workshop": {
+  "w": 98,
+  "h": 58,
+  "frames": 1,
+  "ax": 0,
+  "ay": 57,
+  "density": 1
+ },
+ "workshop@4x": {
+  "w": 392,
+  "h": 231,
+  "frames": 1,
+  "ax": 0,
+  "ay": 230,
+  "density": 4
  }
 }

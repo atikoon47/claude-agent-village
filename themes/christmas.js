@@ -9,6 +9,7 @@
   // their chimney smokes, as fractions of the picture
   const BUILDING_PICS = {
     office: { wins: [.14, .27, .73, .86], winY: .7, chimney: [.78, .06] },
+    workshop: { wins: [.18, .81], winY: .74, chimney: [.73, .01] },
   };
   // a building as a picture, centred on the old one with the same bottom; false when there is none (pixel style)
   function buildingPic(c, name, x, y, w, h, th) {
@@ -196,7 +197,8 @@
       fence(30, 118, 96); fence(282, 372, 96);
       for (const [a, b, y] of [[30, 118, 95], [282, 372, 95]]) for (let x = a + 3; x < b; x += 6) this.lights.push({ x, y: y + ((x / 6) % 2 ? 1 : 0), col: LIGHT_COLS[this.lights.length % 5] });
       // buildings
-      building(c, 30, 22, 90, 52, { wall: '#8a5630', wallDark: '#74472a', roof: '#a12a24', roofDark: '#7a1d18', awning: true }, this, rnd);
+      if (!buildingPic(c, 'workshop', 30, 22, 90, 52, this))
+        building(c, 30, 22, 90, 52, { wall: '#8a5630', wallDark: '#74472a', roof: '#a12a24', roofDark: '#7a1d18', awning: true }, this, rnd);
       if (!buildingPic(c, 'office', 150, 8, 100, 60, this))
         building(c, 150, 8, 100, 60, { wall: '#7a4a2a', wallDark: '#653c22', roof: '#b8322a', roofDark: '#86201a', door: '#5a1a14', wreath: true }, this, rnd);
       building(c, 285, 24, 90, 50, { wall: '#6e4224', wallDark: '#5a3620', roof: '#6b3a22', roofDark: '#4a2614' }, this, rnd);
