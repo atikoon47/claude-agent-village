@@ -222,5 +222,21 @@
   "ax": 0,
   "ay": 248,
   "density": 4
+ },
+ "sleigh": {
+  "w": 72,
+  "h": 22,
+  "frames": 1,
+  "ax": 0,
+  "ay": 21,
+  "density": 1
+ },
+ "sleigh@4x": {
+  "w": 288,
+  "h": 86,
+  "frames": 1,
+  "ax": 0,
+  "ay": 85,
+  "density": 4
  }
 }

@@ -5,6 +5,7 @@
 (() => {
   const C = THEMES.christmas;
   const { SHEETS, blit, drawPic } = spriteKit('assets/sprites/christmas/');
+  const GIFT_COLS = ['#ff5a4e', '#ffd54a', '#6fd3ff', '#9fe0a8', '#ff9ad5'];   // the pixel theme's fairy-light colours
 
   registerStyle('christmas', 'hd', {
     ...C,
@@ -48,6 +49,24 @@
       PX.ellipse(c, Math.round(L.x), Math.round(L.y), 6, 1.5, 'rgba(40,40,80,.25)');
       const bob = sheet === 'lead_idle' && L.frame ? -.5 : 0;   // no walk sheet yet: a little bounce instead
       if (!blit(c, sheet, null, f, L.x, L.y + bob, L.flip, 1, true)) C.drawLeadChar.call(this, c, L, t);
+    },
+    // the sleigh at the delivery zone: the same flight as the pixel one (off up-right, back down from above),
+    // the gifts (one per finished job) drawn into its empty bed
+    drawCarrier(c, car, t) {
+      if (!SHEETS.sleigh) return C.drawCarrier.call(this, c, car, t);
+      let ox = 0, oy = 0;
+      if (car.phase === 'leaving') { const k = car.t; ox = k * k * 16; oy = -k * k * 16; }
+      else if (car.phase === 'gone') return;
+      else if (car.phase === 'returning') { const k = 1 - car.t / 2; oy = -k * 70; ox = -k * 20; }
+      const x = 326 + ox, bottom = 195 + oy;     // the picture's left end (sleigh back) and the runners
+      if (car.phase === 'leaving' && car.t > .3) for (let i = 0; i < 6; i++) PX.rect(c, Math.round(x + 2 - i * 4), Math.round(bottom - 3 + i * 3), 2, 1, GIFT_COLS[(i + Math.floor(t * 8)) % 5]);
+      if (!drawPic(c, 'sleigh', x, bottom, 0)) return C.drawCarrier.call(this, c, car, t);
+      for (let i = 0; i < car.count; i++) {        // 3 in the bed, then 2 stacked on top
+        const top = i > 2, gx = x + 11 + (top ? 3.5 + (i - 3) * 7 : i * 7), gy = bottom - 14 - (top ? 4.5 : 0);
+        c.fillStyle = '#24160f'; c.fillRect(gx, gy, 6.5, 5);
+        c.fillStyle = GIFT_COLS[i % 5]; c.fillRect(gx + .25, gy + .25, 6, 4.5);
+        c.fillStyle = '#fff3c4'; c.fillRect(gx + 2.75, gy + .25, .75, 4.5); c.fillRect(gx + .25, gy + 2, 6, .75);
+      }
     },
     drawLeadPortrait(c, x, y) { if (!blit(c, 'lead_idle', null, 0, 8, 24, false)) C.drawLeadPortrait.call(this, c, x, y); },
   });
