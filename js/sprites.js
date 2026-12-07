@@ -26,8 +26,13 @@ function spriteKit(dir) {
     const d = g.getImageData(0, 0, cv.width, cv.height), px = d.data;
     const keys = KEY.map(hex), to = [PX.shade(color, .3), color, PX.shade(color, -.35)].map(hex);
     for (let i = 0; i < px.length; i += 4) {
-      const k = keys.findIndex(([r, gg, b]) => px[i] === r && px[i + 1] === gg && px[i + 2] === b);
-      if (k >= 0) [px[i], px[i + 1], px[i + 2]] = to[k];
+      const r = px[i], gg = px[i + 1], b = px[i + 2];
+      const k = keys.findIndex(([kr, kg, kb]) => r === kr && gg === kg && b === kb);
+      if (k >= 0) { [px[i], px[i + 1], px[i + 2]] = to[k]; continue; }
+      // deeper magenta than the shadow key (ties, seams, the shirt's outline): the shadow colour, darker to match
+      const hi = Math.max(r, b);
+      if (hi < 128 && hi > 30 && gg < .3 * Math.min(r, b) && Math.abs(r - b) < .35 * hi)
+        [px[i], px[i + 1], px[i + 2]] = to[2].map(v => Math.round(v * hi / 128));
     }
     g.putImageData(d, 0, 0);
     tinted.set(id, cv); return cv;

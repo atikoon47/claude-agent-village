@@ -7,12 +7,28 @@
   "ay": 22,
   "density": 1
  },
+ "work": {
+  "w": 14,
+  "h": 23,
+  "frames": 3,
+  "ax": 6,
+  "ay": 22,
+  "density": 1
+ },
  "idle@4x": {
   "w": 44,
   "h": 93,
   "frames": 3,
   "ax": 24,
   "ay": 91,
+  "density": 4
+ },
+ "work@4x": {
+  "w": 56,
+  "h": 93,
+  "frames": 3,
+  "ax": 26,
+  "ay": 92,
   "density": 4
  }
 }
