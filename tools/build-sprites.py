@@ -90,6 +90,11 @@ THEMES = {
             'walk': ('walk.webp', None),             # side view facing right
         }, 'red', False, 21),
     },
+    'kitchen': {
+        '': ('cook', {                               # the line cooks (agents); apron recoloured per agent
+            'idle': ('idle.webp', None),
+        }),
+    },
 }
 
 # theme -> scenery: {name: (source file in <theme>/src/scene, width in world px, options...)}. One still image
