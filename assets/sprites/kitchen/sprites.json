@@ -78,5 +78,21 @@
   "ax": 35,
   "ay": 95,
   "density": 4
+ },
+ "lead_idle": {
+  "w": 12,
+  "h": 27,
+  "frames": 3,
+  "ax": 5,
+  "ay": 26,
+  "density": 1
+ },
+ "lead_idle@4x": {
+  "w": 49,
+  "h": 105,
+  "frames": 3,
+  "ax": 24,
+  "ay": 104,
+  "density": 4
  }
 }

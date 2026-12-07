@@ -98,6 +98,10 @@ THEMES = {
             'ask': ('ask.webp', None),         # presenting a plate to the head chef (faces right; flipped in code)
             'error': ('error.webp', None),     # the pan catches fire, he leans back, then a burnt pan and soot
         }, 'magenta', True, 23),                     # whole height: the apron straps make head height wobble
+        # the head chef: own colours (black jacket, tall toque), never recoloured; a head taller than the cooks
+        'lead_': ('headchef', {
+            'idle': ('idle.webp', None),
+        }, 'black', False, 26),
     },
 }
 
@@ -199,6 +203,7 @@ def frames(mask, drop_wide=True, props=False):
 SHIRT = {
     'magenta': lambda r, g, b: (r > 110) & (b > 90) & (g < 0.55 * np.minimum(r, b)) & (r - g > 70),
     'red': lambda r, g, b: (r > 120) & (g < 90) & (b < 90) & (r - g > 60),
+    'black': lambda r, g, b: (r < 70) & (g < 70) & (b < 70),     # the head chef's black jacket (anchors him)
 }
 
 
