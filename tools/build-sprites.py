@@ -102,6 +102,7 @@ THEMES = {
         'lead_': ('headchef', {
             'idle': ('idle.webp', None),
             'stamp': ('stamp.webp', None),           # approving: tastes from a spoon, thinks, an "OK" sign
+            'wave': ('wave.webp', None),             # calling "Service!": hand up, waving, pointing
         }, 'black', False, 26),
     },
 }
