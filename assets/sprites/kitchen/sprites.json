@@ -81,10 +81,18 @@
  },
  "lead_idle": {
   "w": 12,
-  "h": 27,
+  "h": 26,
   "frames": 3,
   "ax": 5,
-  "ay": 26,
+  "ay": 25,
+  "density": 1
+ },
+ "lead_stamp": {
+  "w": 14,
+  "h": 26,
+  "frames": 3,
+  "ax": 6,
+  "ay": 25,
   "density": 1
  },
  "lead_idle@4x": {
@@ -93,6 +101,14 @@
   "frames": 3,
   "ax": 24,
   "ay": 104,
+  "density": 4
+ },
+ "lead_stamp@4x": {
+  "w": 56,
+  "h": 106,
+  "frames": 3,
+  "ax": 25,
+  "ay": 105,
   "density": 4
  }
 }

@@ -101,6 +101,7 @@ THEMES = {
         # the head chef: own colours (black jacket, tall toque), never recoloured; a head taller than the cooks
         'lead_': ('headchef', {
             'idle': ('idle.webp', None),
+            'stamp': ('stamp.webp', None),           # approving: tastes from a spoon, thinks, an "OK" sign
         }, 'black', False, 26),
     },
 }
