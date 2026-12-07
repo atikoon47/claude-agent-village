@@ -103,6 +103,7 @@ THEMES = {
             'idle': ('idle.webp', None),
             'stamp': ('stamp.webp', None),           # approving: tastes from a spoon, thinks, an "OK" sign
             'wave': ('wave.webp', None),             # calling "Service!": hand up, waving, pointing
+            'walk': ('walk.png', [0, 1, 2, 1]),      # side view facing right; frames 1 and 3 are the same stride
         }, 'black', False, 26),
     },
 }
