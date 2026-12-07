@@ -95,6 +95,7 @@ THEMES = {
             'idle': ('idle.webp', None),
             'work': ('work.webp', None),       # flipping food with tongs and a spatula
             'walk': ('walk.webp', None),       # side view facing right
+            'ask': ('ask.webp', None),         # presenting a plate to the head chef (faces right; flipped in code)
         }, 'magenta', True, 23),                     # whole height: the apron straps make head height wobble
     },
 }
