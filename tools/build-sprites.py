@@ -94,6 +94,7 @@ THEMES = {
         '': ('cook', {                               # the line cooks (agents); apron recoloured per agent
             'idle': ('idle.webp', None),
             'work': ('work.webp', None),       # flipping food with tongs and a spatula
+            'walk': ('walk.webp', None),       # side view facing right
         }, 'magenta', True, 23),                     # whole height: the apron straps make head height wobble
     },
 }
