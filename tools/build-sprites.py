@@ -93,7 +93,7 @@ THEMES = {
     'kitchen': {
         '': ('cook', {                               # the line cooks (agents); apron recoloured per agent
             'idle': ('idle.webp', None),
-            'work': ('work.webp', None),       # flipping food with tongs and a spatula
+            'work': ('work.webp', None),       # tossing vegetables in a pan
             'walk': ('walk.webp', None),       # side view facing right
             'ask': ('ask.webp', None),         # presenting a plate to the head chef (faces right; flipped in code)
             'error': ('error.webp', None),     # the pan catches fire, he leans back, then a burnt pan and soot
