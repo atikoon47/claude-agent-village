@@ -17,10 +17,10 @@
  },
  "walk": {
   "w": 14,
-  "h": 25,
+  "h": 24,
   "frames": 3,
   "ax": 8,
-  "ay": 24,
+  "ay": 23,
   "density": 1
  },
  "ask": {
@@ -28,6 +28,14 @@
   "h": 24,
   "frames": 3,
   "ax": 6,
+  "ay": 22,
+  "density": 1
+ },
+ "error": {
+  "w": 18,
+  "h": 23,
+  "frames": 3,
+  "ax": 8,
   "ay": 22,
   "density": 1
  },
@@ -41,18 +49,18 @@
  },
  "work@4x": {
   "w": 56,
-  "h": 93,
+  "h": 94,
   "frames": 3,
   "ax": 26,
-  "ay": 92,
+  "ay": 93,
   "density": 4
  },
  "walk@4x": {
   "w": 55,
-  "h": 95,
+  "h": 96,
   "frames": 3,
   "ax": 32,
-  "ay": 94,
+  "ay": 95,
   "density": 4
  },
  "ask@4x": {
@@ -61,6 +69,14 @@
   "frames": 3,
   "ax": 24,
   "ay": 91,
+  "density": 4
+ },
+ "error@4x": {
+  "w": 73,
+  "h": 97,
+  "frames": 3,
+  "ax": 35,
+  "ay": 96,
   "density": 4
  }
 }

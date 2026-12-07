@@ -96,6 +96,7 @@ THEMES = {
             'work': ('work.webp', None),       # flipping food with tongs and a spatula
             'walk': ('walk.webp', None),       # side view facing right
             'ask': ('ask.webp', None),         # presenting a plate to the head chef (faces right; flipped in code)
+            'error': ('error.webp', None),     # the pan catches fire, he leans back, then a burnt pan and soot
         }, 'magenta', True, 23),                     # whole height: the apron straps make head height wobble
     },
 }
