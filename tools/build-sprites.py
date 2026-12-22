@@ -133,6 +133,10 @@ SCENERY = {
         'hatch': ('hatch.png', 108),     # Service Hatch (delivering): empty, the game adds the bell and the plates
         'tickets': ('tickets.png', 68),  # Order Tickets (new tasks)
         'dishes': ('dishes.png', 100),   # Cleaning Station
+        'floor': ('floor.png', 80, 'opaque'),    # terracotta tiles, 8 x 8, tiled over the floor
+        'brick': ('brick.png', 78, 'opaque'),    # the back wall, tiled: a repeating cut of pass_wall.webp
+        'props': ('props.png', None, [('prop_plant', {'h': 17}), ('prop_planter', {'h': 21}), ('prop_sconce', {'h': 12}),
+                                      ('prop_pendant', {'h': 15}), ('prop_bin', {'h': 14}), ('prop_bell', {'w': 9})]),
     },
     'christmas': {
         'office': ('office.webp', 106),  # Santa's Office: the old one was 100 wide plus a 5 px roof overhang each side

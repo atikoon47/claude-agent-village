@@ -318,5 +318,133 @@
   "ax": 0,
   "ay": 123,
   "density": 4
+ },
+ "floor": {
+  "w": 80,
+  "h": 80,
+  "frames": 1,
+  "ax": 0,
+  "ay": 79,
+  "density": 1
+ },
+ "floor@4x": {
+  "w": 320,
+  "h": 320,
+  "frames": 1,
+  "ax": 0,
+  "ay": 319,
+  "density": 4
+ },
+ "brick": {
+  "w": 78,
+  "h": 20,
+  "frames": 1,
+  "ax": 0,
+  "ay": 19,
+  "density": 1
+ },
+ "brick@4x": {
+  "w": 312,
+  "h": 78,
+  "frames": 1,
+  "ax": 0,
+  "ay": 77,
+  "density": 4
+ },
+ "prop_plant": {
+  "w": 15,
+  "h": 17,
+  "frames": 1,
+  "ax": 0,
+  "ay": 16,
+  "density": 1
+ },
+ "prop_plant@4x": {
+  "w": 61,
+  "h": 68,
+  "frames": 1,
+  "ax": 0,
+  "ay": 67,
+  "density": 4
+ },
+ "prop_planter": {
+  "w": 11,
+  "h": 21,
+  "frames": 1,
+  "ax": 0,
+  "ay": 20,
+  "density": 1
+ },
+ "prop_planter@4x": {
+  "w": 45,
+  "h": 84,
+  "frames": 1,
+  "ax": 0,
+  "ay": 83,
+  "density": 4
+ },
+ "prop_sconce": {
+  "w": 13,
+  "h": 12,
+  "frames": 1,
+  "ax": 0,
+  "ay": 11,
+  "density": 1
+ },
+ "prop_sconce@4x": {
+  "w": 51,
+  "h": 48,
+  "frames": 1,
+  "ax": 0,
+  "ay": 47,
+  "density": 4
+ },
+ "prop_pendant": {
+  "w": 13,
+  "h": 15,
+  "frames": 1,
+  "ax": 0,
+  "ay": 14,
+  "density": 1
+ },
+ "prop_pendant@4x": {
+  "w": 52,
+  "h": 60,
+  "frames": 1,
+  "ax": 0,
+  "ay": 59,
+  "density": 4
+ },
+ "prop_bin": {
+  "w": 10,
+  "h": 14,
+  "frames": 1,
+  "ax": 0,
+  "ay": 13,
+  "density": 1
+ },
+ "prop_bin@4x": {
+  "w": 40,
+  "h": 56,
+  "frames": 1,
+  "ax": 0,
+  "ay": 55,
+  "density": 4
+ },
+ "prop_bell": {
+  "w": 9,
+  "h": 8,
+  "frames": 1,
+  "ax": 0,
+  "ay": 7,
+  "density": 1
+ },
+ "prop_bell@4x": {
+  "w": 36,
+  "h": 34,
+  "frames": 1,
+  "ax": 0,
+  "ay": 33,
+  "density": 4
  }
 }

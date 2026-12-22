@@ -3,6 +3,7 @@
   const R = PX.rect;
   const FOOD = ['#e8553f', '#7fc35a', '#f2a03a', '#c9863f', '#f4d35e'];
 
+  let PIC = null;   // the HD style's drawPic while its scene is drawn: props use a picture when there is one
   function counter(c, x, y, w, h, top = '#cdd6dc', edge = '#6e7b85', drawers = true) {
     R(c, x + 2, y + h, w, 2, 'rgba(0,0,0,.2)');
     R(c, x, y, w, h, edge); R(c, x, y, w, 6, top); R(c, x, y, w, 1, PX.shade(top, .4)); R(c, x, y + 6, w, 1, PX.shade(edge, -.3));
@@ -11,6 +12,7 @@
     }
   }
   function plant(c, x, y, s = 1) {
+    if (PIC && PIC(c, 'prop_plant', x, y)) return;
     R(c, x - 3 * s, y - 5 * s, 7 * s, 5 * s, '#b5562e'); R(c, x - 3 * s, y - 5 * s, 7 * s, 1, '#d8743e'); R(c, x - 3 * s, y - 1, 7 * s, 1, '#8a3e20');
     const leaves = [[-3, -8, '#2f7d3a'], [1, -9, '#3f9a46'], [-1, -11, '#4fae52'], [3, -7, '#2f7d3a'], [-4, -6, '#3f9a46'], [0, -13, '#5cbf5c']];
     for (const [dx, dy, col] of leaves) R(c, x + dx * s, y + dy * s, 2 * s + 1, 3 * s, col);
@@ -27,7 +29,7 @@
     R(c, x, y, 7, 9, '#cfe2ea'); R(c, x + 1, y + 3, 5, 5, fill); R(c, x + 1, y + 1, 1, 6, '#ffffff99');
     R(c, x - 1, y - 2, 9, 2, '#c58b4f'); R(c, x, y - 3, 7, 1, '#e0a868');
   }
-  function sconce(c, x, y) { R(c, x - 1, y, 3, 3, '#6b4424'); R(c, x - 2, y - 6, 5, 6, '#ffd77a'); R(c, x - 2, y - 7, 5, 1, '#6b4424'); R(c, x - 1, y - 5, 2, 2, '#fff4c9'); }
+  function sconce(c, x, y) { if (PIC && PIC(c, 'prop_sconce', x, y + 3)) return; R(c, x - 1, y, 3, 3, '#6b4424'); R(c, x - 2, y - 6, 5, 6, '#ffd77a'); R(c, x - 2, y - 7, 5, 1, '#6b4424'); R(c, x - 1, y - 5, 2, 2, '#fff4c9'); }
 
   const steam = Array.from({ length: 48 }, () => ({ k: Math.random(), s: Math.random() }));
 
@@ -72,22 +74,31 @@
 
     drawStatic(c) {
       const rnd = PX.rng(77);
+      // the HD style draws pictures instead (floor and brick textures, stations, props) when it has them
+      PIC = this.drawPic || null;
+      const pic = (name, x, y) => !!(PIC && PIC(c, name, x, y));
+      const floorPic = !!(this.drawTile && this.drawTile(c, 'floor', 0, 34, 400, 184));
+      if (!floorPic) {
       // terracotta tile floor
       for (let y = 34; y < 218; y += 8) for (let x = 0; x < 400; x += 8) {
         const base = ((x + y) / 8) % 2 ? '#c98a5c' : '#bd7d50';
         R(c, x, y, 8, 8, base); R(c, x, y, 8, 1, PX.shade(base, .12)); R(c, x, y + 7, 8, 1, '#a0643f'); R(c, x + 7, y, 1, 8, '#a0643f');
       }
       PX.speckle(c, 0, 34, 400, 184, ['#00000014', '#ffffff14'], .04, rnd);
+      }
       // back wall: warm brick, a dark beam and a baseboard
+      if (!(this.drawTile && this.drawTile(c, 'brick', 0, 0, 400, 35))) {
       R(c, 0, 0, 400, 35, '#c27a4c');
       for (let y = 0; y < 34; y += 4) { R(c, 0, y + 3, 400, 1, '#a35f36'); for (let x = (y / 4) % 2 * 5; x < 400; x += 10) R(c, x, y, 1, 3, '#a35f36'); }
       PX.speckle(c, 0, 0, 400, 34, ['#d18a5a', '#b56c40'], .05, rnd);
+      }
       R(c, 0, 18, 400, 3, '#5c3a22'); R(c, 0, 18, 400, 1, '#7a5030');
       R(c, 0, 32, 400, 3, '#4a2e1c'); R(c, 0, 32, 400, 1, '#6b4424');
       this.sconces = [[12, 30], [140, 30], [260, 30], [388, 30]];
+      this.sconcePic = !!pic('prop_sconce', -50, 0);   // off screen: is there a picture?
       for (const [x, y] of this.sconces) sconce(c, x, y);
       // hanging planters over the pass
-      for (const x of [146, 254]) { R(c, x, 0, 1, 10, '#3b2a1e'); R(c, x - 4, 10, 9, 4, '#7a4a26'); for (let i = 0; i < 5; i++) R(c, x - 5 + i * 2, 6 + (i % 2), 2, 5, i % 2 ? '#3f9a46' : '#2f7d3a'); R(c, x - 2, 14, 5, 2, '#ffd77a'); }
+      for (const x of floorPic ? [139, 261] : [146, 254]) { if (pic('prop_planter', x, 21)) continue; R(c, x, 0, 1, 10, '#3b2a1e'); R(c, x - 4, 10, 9, 4, '#7a4a26'); for (let i = 0; i < 5; i++) R(c, x - 5 + i * 2, 6 + (i % 2), 2, 5, i % 2 ? '#3f9a46' : '#2f7d3a'); R(c, x - 2, 14, 5, 2, '#ffd77a'); }
       // side + bottom walls
       R(c, 0, 34, 4, 184, '#4a2e20'); R(c, 396, 34, 4, 184, '#4a2e20');
       R(c, 0, 214, 400, 26, '#3d2b20'); for (let x = 0; x < 400; x += 10) R(c, x, 214, 1, 26, '#33241a'); R(c, 0, 214, 400, 2, '#5c4232');
@@ -96,8 +107,6 @@
         R(c, x, y, w, 10, '#3a3f45'); R(c, x + 1, y + 1, w - 2, 8, '#4a3a34'); for (let i = x + 3; i < x + w - 2; i += 3) R(c, i, y + 2, 1, 6, '#5a463e');
       }
 
-      // the HD style draws a station's picture instead (tiles included) when it has one
-      const pic = (name, x, y) => !!(this.drawPic && this.drawPic(c, name, x, y));
       const prepPic = pic('prep', 74, 57), stovePic = pic('stove', 326, 57);
       // cool blue-tile backsplash behind the work stations
       for (const [x0, x1] of [...(prepPic ? [] : [[20, 128]]), ...(stovePic ? [] : [[274, 378]])]) {
@@ -129,7 +138,7 @@
       R(c, 162, 34, 8, 8, '#cfd6db'); R(c, 163, 35, 6, 5, '#7fb6d9');
       R(c, 232, 34, 6, 8, '#e8e2d6'); R(c, 233, 35, 4, 2, '#9aa3aa');
       }
-      plant(c, 146, 58); plant(c, 254, 58);
+      plant(c, passPic ? 139 : 146, 58); plant(c, passPic ? 261 : 254, 58);
 
       // ── Stove line: range with knobs, pots, spice shelf
       // where the flames, the bubbling soup and the steam go
@@ -144,7 +153,7 @@
       PX.ellipse(c, 336, 40, 7, 3, '#3a3a40'); PX.ellipse(c, 336, 39, 5, 2, '#f2a03a'); R(c, 343, 40, 7, 1, '#3a3a40');
       R(c, 366, 30, 10, 6, '#c58b4f'); R(c, 367, 31, 8, 4, '#e6dcc8');
       }
-      plant(c, 268, 58, 1);
+      if (!stovePic) plant(c, 268, 58, 1);
 
       // ── Recipe books: tall shelf + reading stool and plant
       if (!pic('books', 22, 142)) {
@@ -154,8 +163,8 @@
       R(c, 34, 116, 10, 3, '#a8703f'); R(c, 35, 119, 1, 6, '#6b4424'); R(c, 42, 119, 1, 6, '#6b4424');
       plant(c, 40, 98);
       }
-      plant(c, 12, 160, 1); R(c, 6, 150, 14, 2, '#a8703f'); R(c, 8, 152, 1, 8, '#6b4424'); R(c, 17, 152, 1, 8, '#6b4424');
-      jar(c, 8, 141, '#3a7bd5');
+      plant(c, 12, 160, 1);
+      if (!floorPic) { R(c, 6, 150, 14, 2, '#a8703f'); R(c, 8, 152, 1, 8, '#6b4424'); R(c, 17, 152, 1, 8, '#6b4424'); jar(c, 8, 141, '#3a7bd5'); }
 
       // ── Pantry: shelf of jars + sacks
       if (!pic('pantry', 376.5, 135)) {
@@ -180,7 +189,8 @@
       R(c, 54, 138, 1, 8, '#2b2b30'); R(c, 130, 138, 1, 8, '#2b2b30'); R(c, 54, 138, 77, 1, '#2b2b30');
       for (const x of [66, 84, 102, 120]) plate(c, x, 150, FOOD[(x / 18 | 0) % 5]);
       }
-      plant(c, checkPic ? 41 : 46, 168); plant(c, 140, 150, 1); R(c, 140, 156, 7, 9, '#5c6b75'); R(c, 139, 155, 9, 2, '#8e9aa3');
+      plant(c, checkPic ? 38 : 46, 168); plant(c, checkPic ? 148 : 140, 150, 1);
+      if (!pic('prop_bin', 145, 167)) { R(c, 140, 156, 7, 9, '#5c6b75'); R(c, 139, 155, 9, 2, '#8e9aa3'); }
 
       // ── Service hatch: wooden pass-through with warm lamps under the counter lip
       const hatchPic = pic('hatch', 341, 172);
@@ -217,7 +227,7 @@
       R(c, 348, 188, 14, 19, '#3a5a8a'); R(c, 349, 190, 12, 2, '#5a7aaa'); R(c, 353, 194, 4, 1, '#c8ced3');
       R(c, 364, 180, 14, 27, '#3a5a8a'); R(c, 365, 182, 12, 11, '#2b4a78'); R(c, 365, 195, 12, 10, '#2b4a78'); R(c, 375, 186, 1, 3, '#c8ced3');
       }
-      plant(c, 276, 208); plant(c, 388, 208, 1);
+      plant(c, 276, 208); plant(c, dishPic ? 389 : 388, 208, 1);
 
       // corner plants
       plant(c, 12, 66, 1); plant(c, 388, 66, 1); plant(c, 12, 212, 1);
@@ -245,7 +255,7 @@
       });
       // heat lamps + sconces
       for (const [x, y] of this.heatLamps) { R(c, x - 2, y, 5, 2, '#ffe9a8'); R(c, x, y, 1, 1, '#ffffff'); }
-      for (const [x, y] of this.sconces) R(c, x - 1, y - 5, 2, 2, Math.sin(t * 3 + x) > -.8 ? '#fffbe0' : '#ffe9a8');
+      if (!this.sconcePic) for (const [x, y] of this.sconces) R(c, x - 1, y - 5, 2, 2, Math.sin(t * 3 + x) > -.8 ? '#fffbe0' : '#ffe9a8');
       // bubbling soup
       if (Math.floor(t * 4) % 2) R(c, this.pot[0] - 2 + Math.floor(t * 7) % 5, this.pot[1], 1, 1, '#f4d35e');
       // steam
@@ -259,6 +269,7 @@
       this.burners.forEach(([x, y], i) => { if (i === 1 || i === 3) PX.glow(c, x, y - 2, 12 + Math.sin(t * 13 + i * 2) * 2, '255,120,40', .22, .7); });
       for (const [x, y] of this.heatLamps) PX.glow(c, x, y + 8, 8 + Math.sin(t * 5 + x), '255,160,60', .2, .7);
       for (const [x, y] of this.pendants) {
+        if (this.drawPic && this.drawPic(c, 'prop_pendant', x, y + 4)) { PX.glow(c, x, y + 2, 7, '255,220,150', .35, 1); continue; }
         PX.glow(c, x, y, 7, '255,220,150', .35, 1);
         PX.ellipse(c, x, y, 5, 3, '#24160f'); PX.ellipse(c, x, y, 4, 2, '#2f5b4a'); PX.ellipse(c, x, y - 1, 2, 1, '#4f8a72'); PX.rect(c, x - 1, y + 1, 3, 1, '#ffe9a8');
       }
@@ -281,7 +292,7 @@
       else if (car.phase === 'returning') { alpha = car.t / 2; }
       c.globalAlpha = alpha;
       const x = Math.round(328 + ox), y = 154;
-      R(c, x - 2, y, 7, 1, '#d4a017'); PX.ellipse(c, x + 1, y - 2, 3, 2, '#e7b142'); R(c, x, y - 4, 1, 1, '#fff3c4'); // bell
+      if (!(this.drawPic && this.drawPic(c, 'prop_bell', x + 1, y + 2))) { R(c, x - 2, y, 7, 1, '#d4a017'); PX.ellipse(c, x + 1, y - 2, 3, 2, '#e7b142'); R(c, x, y - 4, 1, 1, '#fff3c4'); } // bell
       for (let i = 0; i < car.count; i++) {
         const px = x + 12 + (i % 4) * 13, py = y - Math.floor(i / 4) * 3;
         PX.ellipse(c, px, py, 6, 2, '#ffffff'); PX.ellipse(c, px, py - 1, 3, 1, FOOD[i % 5]);

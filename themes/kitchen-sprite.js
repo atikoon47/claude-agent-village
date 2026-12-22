@@ -4,12 +4,12 @@
    station pictures replace the pixel ones one by one (kitchen.js drawStatic). */
 (() => {
   const K = THEMES.kitchen;
-  const { SHEETS, blit, drawPic } = spriteKit('assets/sprites/kitchen/');
+  const { SHEETS, blit, drawPic, drawTile } = spriteKit('assets/sprites/kitchen/');
 
   registerStyle('kitchen', 'hd', {
     ...K,
     hdScene: true,      // the scene is drawn at screen resolution, so station pictures keep their detail
-    drawPic,            // kitchen.js draws a station's picture in place of its pixel one when there is one
+    drawPic, drawTile,  // kitchen.js draws pictures and textures in place of its pixel ones when there are some
     drawChar(c, a, frame, t) {
       const scale = a.isSub ? .75 : 1;   // helpers (ลูกมือ) are the same cook, smaller
       let flip = a.flip;
@@ -44,13 +44,11 @@
       }
       drawPic(c, 'pass_counter', 200, 57);
     },
-    // the bell and the finished plates on the hatch: a dark outline first, or the brass bell melts into the honey wood
+    // the finished plates on the hatch: a dark outline first, so they stand out on the honey wood
     drawCarrier(c, car, t) {
       if (SHEETS.hatch && car.phase !== 'gone') {
         const out = car.phase === 'leaving', x = Math.round(328 + (out ? car.t * car.t * 12 : 0)), y = 154;   // as K.drawCarrier
         c.save(); c.globalAlpha = out ? Math.max(0, 1 - car.t / 2.5) : car.phase === 'returning' ? car.t / 2 : 1;
-        c.fillStyle = '#4a2a14';
-        c.fillRect(x - 2.5, y - .5, 8, 2); c.fillRect(x - 2.5, y - 4.5, 7.5, 5); c.fillRect(x - .5, y - 5.5, 3, 2);
         for (let i = 0; i < car.count; i++) PX.ellipse(c, x + 12 + (i % 4) * 13, y + 1 - Math.floor(i / 4) * 3, 6, 2, '#4a2a14');
         c.restore();
       }
