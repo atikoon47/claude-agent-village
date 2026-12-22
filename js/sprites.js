@@ -1,18 +1,21 @@
-/* Sprite kit for the HD styles: loads one theme's pictures (assets/sprites/<theme>/, built by
+/* Sprite kit for the themes: loads one theme's pictures (assets/sprites/<theme>/, built by
    tools/build-sprites.py) and draws them. Characters' shirts use 3 magenta key shades, recoloured per agent. */
 const KEY = ['#ff00ff', '#c000c0', '#800080'];
 
 function spriteKit(dir) {
   const SHEETS = {}, tinted = new Map();
+  let isReady = false;
+  const done = () => { isReady = true; dispatchEvent(new Event('av:sprites')); };
   fetch(dir + 'sprites.json').then(r => r.json()).then(meta => {
     let left = Object.keys(meta).length;
     for (const [name, m] of Object.entries(meta)) {
       const img = new Image();
       // once everything is in, the static scene is drawn again so scenery pictures show up
-      img.onload = () => { SHEETS[name] = { ...m, img }; tinted.clear(); if (!--left) dispatchEvent(new Event('av:sprites')); };
+      img.onload = () => { SHEETS[name] = { ...m, img }; tinted.clear(); if (!--left) done(); };
+      img.onerror = () => { if (!--left) done(); };   // a missing picture: its code-drawn version shows instead
       img.src = `${dir}${name}.png`;
     }
-  });
+  }).catch(done);
 
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   // a copy of the sheet with the magenta key shades swapped for this agent's colour (light, base, shadow)
@@ -26,8 +29,13 @@ function spriteKit(dir) {
     const d = g.getImageData(0, 0, cv.width, cv.height), px = d.data;
     const keys = KEY.map(hex), to = [PX.shade(color, .3), color, PX.shade(color, -.35)].map(hex);
     for (let i = 0; i < px.length; i += 4) {
-      const k = keys.findIndex(([r, gg, b]) => px[i] === r && px[i + 1] === gg && px[i + 2] === b);
-      if (k >= 0) [px[i], px[i + 1], px[i + 2]] = to[k];
+      const r = px[i], gg = px[i + 1], b = px[i + 2];
+      const k = keys.findIndex(([kr, kg, kb]) => r === kr && gg === kg && b === kb);
+      if (k >= 0) { [px[i], px[i + 1], px[i + 2]] = to[k]; continue; }
+      // deeper magenta than the shadow key (ties, seams, the shirt's outline): the shadow colour, darker to match
+      const hi = Math.max(r, b);
+      if (hi < 128 && hi > 30 && gg < .3 * Math.min(r, b) && Math.abs(r - b) < .35 * hi)
+        [px[i], px[i + 1], px[i + 2]] = to[2].map(v => Math.round(v * hi / 128));
     }
     g.putImageData(d, 0, 0);
     tinted.set(id, cv); return cv;
@@ -70,5 +78,5 @@ function spriteKit(dir) {
     c.restore(); if (clipY != null) c.restore(); return true;
   }
 
-  return { SHEETS, sheetFor, sub, drawPic, drawTile, blit };
+  return { ready: () => isReady, SHEETS, sheetFor, sub, drawPic, drawTile, blit };
 }

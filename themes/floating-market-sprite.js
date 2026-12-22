@@ -1,4 +1,4 @@
-/* HD style of the Floating Market theme (Pixel/HD switch): same scene and story, but the vendors, ป้าแดง and the
+/* The Floating Market theme's pictures: the scene and story of floating-market.js, but the vendors, ป้าแดง and the
    scenery are AI-made pictures (assets/sprites/market/, built by tools/build-sprites.py, drawn with js/sprites.js)
    on the high-res layer. */
 (() => {
@@ -8,7 +8,7 @@
   const RAFT = { x: 80, y: 108, w: 68, h: 22 };
   const onRaft = (x, y) => x >= RAFT.x && x <= RAFT.x + RAFT.w && y >= RAFT.y - 2 && y <= RAFT.y + RAFT.h;
 
-  const { SHEETS, sub, drawPic, drawTile, blit } = spriteKit('assets/sprites/market/');
+  const { ready, SHEETS, sub, drawPic, drawTile, blit } = spriteKit('assets/sprites/market/');
 
   // the waiting raft as one picture, its bottom-left on the code-drawn raft's (r = RAFT); false until loaded
   function drawRaft(c, r) {
@@ -109,25 +109,15 @@
   // figure's pixels change from one frame to the next, blink frames included), so looping them made resting
   // vendors shimmer and blink non-stop. The boat's bob keeps them alive; frame 0 has the eyes open in every sheet.
   // prefix picks the character's sheets (''=vendor woman, 'merchant_'=vendor man, 'mix'=either, per agent)
-  function spriteTheme(id, name, icon, hd, prefix = '') {
+  function spriteTheme(prefix = '') {
     const man = i => prefix === 'mix' ? MEN.has(i) : prefix === 'merchant_';
     const who = a => man(a.crewIdx) ? 'merchant_' : '';
     return {
-    ...M,
-    id,
-    name,
-    icon,
+    ...M, ready,
     crew: crewFor(man),
     // the whole scene on the high-res layer, with finer water
-    hdScene: hd,
-    drawCanal: hd ? drawCanal : undefined,
-    drawRipples: hd ? drawRipples : undefined,
-    drawRaft: hd ? drawRaft : undefined,
-    drawPic: hd ? drawPic : undefined,
-    drawBank: hd ? drawBank : undefined,
-    drawFloor: hd ? drawFloor : undefined,
-    drawStall: hd ? drawStall : undefined,
-    drawCounter: hd ? drawCounter : undefined,
+    hdScene: true,
+    drawCanal, drawRipples, drawRaft, drawPic, drawBank, drawFloor, drawStall, drawCounter,
 
     drawChar(c, a, frame, t) {
       const inBoat = a.walking || !onRaft(a.x, a.y);
@@ -140,7 +130,7 @@
       const oops = a.mode === 'error' && inBoat && !a.walking && SHEETS[p + 'boat_error'];
       if (a.mode === 'error' && !oops) flip = Math.sin(t * 10) > 0;
       if (!inBoat) {
-        if (!blit(c, p + 'foot_idle', a.color, 0, a.x, a.y, flip, scale, hd)) M.drawChar.call(this, c, a, frame, t);
+        if (!blit(c, p + 'foot_idle', a.color, 0, a.x, a.y, flip, scale, true)) M.drawChar.call(this, c, a, frame, t);
         return;
       }
       const bob = Math.sin(t * 2.2 + a.id) * .6, x = a.x, y = a.y + bob;   // blit snaps it: smooth in HD
@@ -156,7 +146,7 @@
         : a.walking && SHEETS[p + 'boat_paddle'] ? p + 'boat_paddle' : p + 'boat_idle';
       const f = sheet === p + 'boat_idle' ? 0 : oops ? Math.min(5, Math.floor((a.t || 0) / 1.8 * 6))
         : Math.floor(t * (a.walking ? 8 : 5) + a.id);
-      if (!blit(c, sheet, a.color, f, x, y + 3, flip, scale, hd)) M.drawChar.call(this, c, a, frame, t);
+      if (!blit(c, sheet, a.color, f, x, y + 3, flip, scale, true)) M.drawChar.call(this, c, a, frame, t);
     },
     // ป้าแดง: at her desk in the permission centre, or paddling out to check on someone
     drawLead(c, t, busy, L) {
@@ -167,25 +157,25 @@
       const [sheet, f] = L.stamp > 0 ? ['lead_desk_stamp', Math.min(3, Math.floor((.7 - L.stamp) / .7 * 4))]
         : L.wave > 0 ? ['lead_desk_wave', Math.floor(t * 5)]
         : ['lead_desk_idle', Math.floor(t * (busy ? 3 : 1.5))];
-      blit(c, sheet, null, f, x, y - 3, false, 1, hd);
+      blit(c, sheet, null, f, x, y - 3, false, 1, true);
     },
     drawLeadChar(c, L, t) {
       if (!SHEETS.lead_boat_paddle) return M.drawLeadChar.call(this, c, L, t);
       const y = L.y + Math.sin(t * 2.2) * .6;
       PX.ellipse(c, Math.round(L.x), Math.round(y + 3), 14, 2, 'rgba(10,50,50,.35)');
-      blit(c, 'lead_boat_paddle', null, L.walking ? Math.floor(t * 8) : 0, L.x, y + 3, L.flip, 1, hd);
+      blit(c, 'lead_boat_paddle', null, L.walking ? Math.floor(t * 8) : 0, L.x, y + 3, L.flip, 1, true);
     },
     // vendors behind the bank stalls: woman and man in turn, standing, cut off at the counter top
     drawStallVendor(c, x, y, col, i, t) {
       const who = i % 2 ? 'merchant_' : '', sheet = who + 'foot_idle';
       const counter = (this.stallFronts || []).find(([sx, , w]) => x >= sx && x <= sx + w);
       // the sprites are ~6 px taller than the drawn vendors: sink them so the head sits where theirs did
-      if (!blit(c, sheet, col, 0, x, y + 6, i === 2, 1, hd, counter ? counter[1] : null))
+      if (!blit(c, sheet, col, 0, x, y + 6, i === 2, 1, true, counter ? counter[1] : null))
         M.drawStallVendor ? M.drawStallVendor.call(this, c, x, y, col, i, t) : null;
     },
     // the long-tail cargo boat by the dispatch dock: the picture, with up to 5 banana-leaf parcels on its deck
     drawCarrier(c, car, t) {
-      const s = hd && SHEETS[c.getTransform().a > 1.5 ? 'carrier@4x' : 'carrier'];
+      const s = SHEETS[c.getTransform().a > 1.5 ? 'carrier@4x' : 'carrier'];
       if (!s) return M.drawCarrier.call(this, c, car, t);
       let ox = 0, alpha = 1;
       if (car.phase === 'leaving') { ox = car.t * car.t * 22; alpha = Math.max(0, 1 - car.t / 2.2); }
@@ -212,5 +202,5 @@
   }
   }
   // vendor men and women by crew slot, sprites on the high-res layer
-  registerStyle('market', 'hd', spriteTheme('market', M.name, M.icon, true, 'mix'));
+  replaceTheme('market', spriteTheme('mix'));
 })();

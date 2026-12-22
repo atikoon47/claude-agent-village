@@ -25,7 +25,10 @@
     theme.drawStatic(shctx);
   }
   // a theme's pictures finished loading after the scene was drawn: draw it again with them
-  addEventListener('av:sprites', () => { if (!theme) return; sctx.clearRect(0, 0, W, H); theme.drawStatic(sctx); renderStaticHD(); });
+  addEventListener('av:sprites', () => { if (!theme) return; sctx.clearRect(0, 0, W, H); theme.drawStatic(sctx); renderStaticHD(); showWhenLoaded(); renderCards(); });
+  // the map stays blank until the theme's pictures are in, so the code-drawn art under them never flashes up
+  const loaded = () => !theme.ready || theme.ready();
+  function showWhenLoaded() { for (const c of [cv, hd, mini]) c.style.visibility = loaded() ? '' : 'hidden'; }
 
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
   const val = v => typeof v === 'function' ? v() : v;
@@ -589,18 +592,10 @@
   addEventListener('resize', fit);
 
   /* ---------------- theme switching ---------------- */
-  let artStyle = localStorage.getItem('av-style') || 'pixel';
   function setTheme(id) {
-    const base = THEMES[id] || THEMES[THEME_ORDER[0]];
-    theme = (base.styles && base.styles[artStyle]) || base;
-    document.querySelectorAll('#styleSeg button, #styleMini').forEach(b => {
-      if (b.id === 'styleMini') { b.classList.toggle('on', artStyle === 'hd'); b.title = artStyle === 'hd' ? 'ภาพ HD (คลิกเพื่อกลับเป็นพิกเซล)' : 'ภาพพิกเซล (คลิกเพื่อดู HD)'; }
-      else b.classList.toggle('on', b.dataset.s === artStyle);
-    });
-    // say when this theme has no art in the chosen style yet (it falls back to its pixel art)
-    $('#styleNote').textContent = artStyle !== 'pixel' && theme === base ? 'ธีมนี้ยังไม่มีภาพ HD ใช้แบบพิกเซลแทน' : '';
+    theme = THEMES[id] || THEMES[THEME_ORDER[0]];
     sctx.clearRect(0, 0, W, H); theme.drawStatic(sctx);   // low-res copy: minimap (and the scene unless hdScene)
-    renderStaticHD();
+    renderStaticHD(); showWhenLoaded();
     for (const [k, v] of Object.entries(theme.ui)) document.documentElement.style.setProperty('--' + k, v);
     $('#title').textContent = theme.title; $('#titleIcon').textContent = theme.icon; $('#loc').textContent = theme.location;
     document.querySelectorAll('.unitIcon').forEach(e => e.textContent = theme.unitIcon);
@@ -620,15 +615,11 @@
     renderCards(); fit();
     if (agents.length) log(null, `สลับธีมเป็น ${theme.icon} ${theme.name}`);
   }
-  function setStyle(s) {
-    artStyle = s; try { localStorage.setItem('av-style', s); } catch { }
-    setTheme(theme.id);
-  }
 
   /* ---------------- panels ---------------- */
   function portrait(drawFn) {
     const c = document.createElement('canvas'); c.width = 16; c.height = 25; c.className = 'pt';
-    const g = c.getContext('2d'); drawFn(g); return c;
+    const g = c.getContext('2d'); if (loaded()) drawFn(g); return c;
   }
   // The 400x240 scene gets unreadable past ~10 characters, so only the most important ones are drawn:
   // anyone waiting for approval first, then sessions before helpers, oldest first. The rest keep working off-screen.
@@ -759,11 +750,6 @@
     b.className = 'themeBtn'; b.dataset.id = id; b.innerHTML = `<span>${t.icon}</span>${t.name}`;
     b.onclick = () => setTheme(id); tl.appendChild(b);
   }
-  for (const [s, label] of STYLES) {
-    const b = document.createElement('button'); b.dataset.s = s; b.textContent = label;
-    b.onclick = () => setStyle(s); $('#styleSeg').appendChild(b);
-  }
-  $('#styleMini').onclick = () => setStyle(artStyle === 'hd' ? 'pixel' : 'hd');
   document.querySelectorAll('#speed button').forEach(b => b.onclick = () => {
     speed = +b.dataset.s; document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', x === b));
   });

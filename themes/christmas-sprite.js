@@ -1,14 +1,14 @@
-/* HD style of the Christmas theme (Pixel/HD switch): same village and story, but the elves are AI-made sprites
+/* The Christmas theme's pictures: the village and story of christmas.js, but the elves are AI-made sprites
    (assets/sprites/christmas/, built by tools/build-sprites.py, drawn with js/sprites.js) on the high-res layer.
    Santa is one too (lead_*, his own colours); scenery pictures replace
    the pixel buildings one by one (christmas.js buildingPic). */
 (() => {
   const C = THEMES.christmas;
-  const { SHEETS, blit, drawPic, drawTile } = spriteKit('assets/sprites/christmas/');
+  const { ready, SHEETS, blit, drawPic, drawTile } = spriteKit('assets/sprites/christmas/');
   const GIFT_COLS = ['#ff5a4e', '#ffd54a', '#6fd3ff', '#9fe0a8', '#ff9ad5'];   // the pixel theme's fairy-light colours
 
-  registerStyle('christmas', 'hd', {
-    ...C,
+  replaceTheme('christmas', {
+    ...C, ready,
     hdScene: true,      // the scene is drawn at screen resolution, so building pictures keep their detail
     drawPic,            // christmas.js draws a building's picture in place of its pixel one when there is one
     drawFloor: (c, x, y, w, h) => drawTile(c, 'planks', x, y, w, h),   // the delivery deck's planks

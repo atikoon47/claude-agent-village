@@ -12,32 +12,38 @@
 - **Agent Activity**: ดูว่าคุณพิมพ์อะไร Claude ใช้เครื่องมืออะไร และตอบว่าอะไร (ย่อสั้น) มีปุ่ม 🙈 ซ่อนข้อความก่อนแคปหน้าจอ
 - **🎲 จำลอง**: ข้อมูลสุ่มในหน้าเว็บ ไว้ดูเล่น ไม่เกี่ยวกับ Claude เลย
 - หัวหน้า (ซานต้า / หัวหน้าเชฟ / ป้าแดง) ตรวจงานทุกชิ้น ทักทาย agent ใหม่ และเดินตรวจตอนว่าง
-- **สไตล์ภาพ พิกเซล / HD**: ปุ่มใต้รายการธีม ใช้กับทุกธีมและจำค่าไว้ ตอนนี้ธีม Floating Market และ Christmas Village มีแบบ HD ทั้งตัวละครและฉาก (ธีมที่ยังไม่มีจะใช้แบบพิกเซลแทน)
 
-## 🛶 ตลาดน้ำ แบบ HD
+## 🛶 ตลาดน้ำ
 
-![Floating Market theme in HD style: vendors paddling between the stalls, the raft and the dispatch dock (demo mode)](docs/market-hd.gif)
+![Floating Market theme: vendors paddling between the stalls, the raft and the dispatch dock (demo mode)](docs/market-hd.gif)
 
-| พิกเซล | HD |
-|---|---|
-| ![Floating Market in pixel style](docs/market-pixel.png) | ![Floating Market in HD style](docs/market-hd.jpg) |
+![Floating Market](docs/market-hd.jpg)
 
 - แม่ค้า พ่อค้า และหลาน (sub-agent) มีท่าของตัวเอง: พายเรือ ทำงาน (ห่อผลไม้ใส่ใบตอง) ชูใบสั่งของรออนุมัติ และทำผลไม้หล่นตอนเกิด error
 - สีเสื้อเปลี่ยนตาม agent แต่ละตัว
 - ฉากทั้งหมดวาดใหม่: น้ำ แพพักรองาน บ้านริมตลิ่ง แผงผลไม้ เรือหางยาว ท่าเรือ ป่า และพื้นไม้
 
-## 🎄 หมู่บ้านคริสต์มาส แบบ HD
+## 🎄 หมู่บ้านคริสต์มาส
 
-![Christmas Village theme in HD style: elves walking between the workshops, Santa at his desk and the sleigh at the delivery zone (demo mode)](docs/christmas-hd.gif)
+![Christmas Village theme: elves walking between the workshops, Santa at his desk and the sleigh at the delivery zone (demo mode)](docs/christmas-hd.gif)
 
-| พิกเซล | HD |
-|---|---|
-| ![Christmas Village in pixel style](docs/christmas-pixel.png) | ![Christmas Village in HD style](docs/christmas-hd.jpg) |
+![Christmas Village](docs/christmas-hd.jpg)
 
 - เอลฟ์ (agent) มีท่าของตัวเอง: เดิน ทำงาน (ตอกรถไฟของเล่น) โบกจดหมายรอซานต้าอนุมัติ และทำของเล่นพังตอนเกิด error ส่วน sub-agent เป็นเอลฟ์ตัวเล็ก
 - ซานต้ายืนที่โต๊ะ ประทับตราตอนอนุมัติ โบกมือทักทาย และเดินตรวจงาน
 - สีเสื้อเอลฟ์เปลี่ยนตาม agent แต่ละตัว
 - ฉากวาดใหม่: อาคารทั้ง 5 หลัง ต้นคริสต์มาส เลื่อนกับกวางเรนเดียร์ (ของขวัญบนเลื่อนเพิ่มตามงานที่เสร็จ) ตุ๊กตาหิมะ เสาไฟ ม้านั่ง ตู้จดหมาย กองไฟ บ่อน้ำแข็ง และพื้นลานส่งงาน
+
+## 🍳 ครัวร้านอาหาร
+
+![Restaurant Kitchen theme: cooks working at the stations, the head chef at the pass and finished plates on the service hatch (demo mode)](docs/kitchen-hd.gif)
+
+![Restaurant Kitchen](docs/kitchen-hd.jpg)
+
+- พ่อครัว (agent) มีท่าของตัวเอง: เดิน ทำงาน (ผัดผักในกระทะ) ยกจานให้หัวหน้าเชฟชิมตอนรออนุมัติ และไฟลุกกระทะตอนเกิด error ส่วน sub-agent เป็นลูกมือตัวเล็ก
+- หัวหน้าเชฟยืนหลังเคาน์เตอร์ ชิมอาหารตอนอนุมัติ ยกมือเรียกพ่อครัว และเดินตรวจครัว
+- สีผ้ากันเปื้อนเปลี่ยนตาม agent แต่ละตัว
+- จานที่ทำเสร็จจะวางเรียงบนช่องส่งอาหารตามงานที่เสร็จ
 
 ## ความปลอดภัยและค่าใช้จ่าย
 
@@ -93,9 +99,11 @@ node install.js --remove
 ```
 index.html          หน้าเว็บ
 js/engine.js        ตัวละคร, โหมด Live/จำลอง, activity log
-js/pixel.js         ตัวช่วยวาดพิกเซล + ระบบธีม
-themes/*.js         ธีมแต่ละแบบ
-assets/sprites/<ธีม>/        ภาพแบบ HD ของแต่ละธีม (ต้นฉบับ: src/<ตัวละคร>/ และ src/scene/)
+js/pixel.js         ตัวช่วยวาดภาพด้วยโค้ด + ระบบธีม
+js/sprites.js       โหลดและวาดภาพสไปรต์
+themes/<ธีม>.js              จุดต่างๆ คำพูด และส่วนที่วาดด้วยโค้ด
+themes/<ธีม>-sprite.js       ตัวละครและฉากที่ใช้ภาพ
+assets/sprites/<ธีม>/        ภาพของแต่ละธีม (ต้นฉบับ: src/<ตัวละคร>/ และ src/scene/)
 tools/build-sprites.py      แปลงภาพต้นฉบับเป็นสไปรต์: python tools/build-sprites.py [ธีม]
 server.js           เซิร์ฟเวอร์ local (127.0.0.1, พอร์ตตาม port.js)
 port.js             เลือกพอร์ต: PORT env > config.json > 5179
@@ -107,11 +115,10 @@ start.bat           ดับเบิลคลิกเพื่อเปิด
 
 ## ที่มาของภาพ
 
-- สไตล์ **พิกเซล** ของทุกธีมวาดด้วยโค้ด (`js/pixel.js`, `themes/*.js`)
-- ภาพในสไตล์ **HD** (ตอนนี้: ตัวละครและฉากของ Floating Market และ Christmas Village) **สร้างด้วย AI (Google Gemini)** ไม่ได้วาดด้วยมือ
+- ตัวละครและฉากของทั้ง 3 ธีม **สร้างด้วย AI (Google Gemini)** ไม่ได้วาดด้วยมือ
   แล้วแปลงด้วย `tools/build-sprites.py` (ตัดพื้นหลัง ย่อขนาด ลดสี เปลี่ยนสีเสื้อตาม agent)
   ภาพต้นฉบับจาก Gemini เก็บไว้ใน `assets/sprites/<ธีม>/src/`
-- น้ำและคลื่นในสไตล์ HD วาดด้วยโค้ด (`themes/floating-market-sprite.js`) เช่นเดียวกับหิมะ แสงไฟ และของชิ้นเล็กในหมู่บ้านคริสต์มาส (`themes/christmas.js`)
+- ส่วนที่ขยับและของชิ้นเล็กวาดด้วยโค้ด เช่น น้ำและคลื่น หิมะ แสงไฟ ไฟบนเตา และไอน้ำ (`themes/*.js`) ถ้าภาพไหนโหลดไม่ได้ จะเห็นแบบที่วาดด้วยโค้ดแทน
 
 ## License
 

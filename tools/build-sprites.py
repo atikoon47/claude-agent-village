@@ -90,6 +90,22 @@ THEMES = {
             'walk': ('walk.webp', None),             # side view facing right
         }, 'red', False, 21),
     },
+    'kitchen': {
+        '': ('cook', {                               # the line cooks (agents); apron recoloured per agent
+            'idle': ('idle.webp', None),
+            'work': ('work.webp', None),       # tossing vegetables in a pan
+            'walk': ('walk.webp', None),       # side view facing right
+            'ask': ('ask.webp', None),         # presenting a plate to the head chef (faces right; flipped in code)
+            'error': ('error.webp', None),     # the pan catches fire, he leans back, then a burnt pan and soot
+        }, 'magenta', True, 23),                     # whole height: the apron straps make head height wobble
+        # the head chef: own colours (black jacket, tall toque), never recoloured; a head taller than the cooks
+        'lead_': ('headchef', {
+            'idle': ('idle.webp', None),
+            'stamp': ('stamp.webp', None),           # approving: tastes from a spoon, thinks, an "OK" sign
+            'wave': ('wave.webp', None),             # calling "Service!": hand up, waving, pointing
+            'walk': ('walk.png', [0, 1, 2, 1]),      # side view facing right; frames 1 and 3 are the same stride
+        }, 'black', False, 26),
+    },
 }
 
 # theme -> scenery: {name: (source file in <theme>/src/scene, width in world px, options...)}. One still image
@@ -104,6 +120,24 @@ THEMES = {
 #   [(name, {'w' or 'h': world px}), ...]   a sheet of separate props in reading order: each becomes its own
 #               picture <name>, sized by width or height (the entry's own name and width are unused)
 SCENERY = {
+    'kitchen': {
+        'prep': ('prep.webp', 104),      # Prep Station (Edit/Write): counter, tiles and utensil rail
+        'stove': ('stove.webp', 104),    # Stove Line (Bash/Test): burners 2 and 4 are empty, the game lights them
+        'pass_wall': ('pass_wall.webp', 96),         # Head Chef Pass (Permission): brick wall with heat lamps...
+        # ...and the counter, drawn over the chef standing between them; it misses the room's baked-in light, so toned here
+        'pass_counter': ('pass_counter.png', 96, {'gain': (.95, .86, .74)}),
+        'books': ('books.webp', 36),     # Recipe Books (Read/Grep): the cookbook shelf
+        'pantry': ('pantry.webp', 39),   # Pantry (web search): shelf of jars, two sacks on its left
+        'island': ('island.png', 104),   # the island in the middle, where idle cooks gather
+        'check': ('check.png', 92),      # Quality Check (wrapping up): four finished plates
+        'hatch': ('hatch.png', 108),     # Service Hatch (delivering): empty, the game adds the bell and the plates
+        'tickets': ('tickets.png', 68),  # Order Tickets (new tasks)
+        'dishes': ('dishes.png', 100),   # Cleaning Station
+        'floor': ('floor.png', 80, 'opaque'),    # terracotta tiles, 8 x 8, tiled over the floor
+        'brick': ('brick.png', 78, 'opaque'),    # the back wall, tiled: a repeating cut of pass_wall.webp
+        'props': ('props.png', None, [('prop_plant', {'h': 17}), ('prop_planter', {'h': 21}), ('prop_sconce', {'h': 12}),
+                                      ('prop_pendant', {'h': 15}), ('prop_bin', {'h': 14}), ('prop_bell', {'w': 9})]),
+    },
     'christmas': {
         'office': ('office.webp', 106),  # Santa's Office: the old one was 100 wide plus a 5 px roof overhang each side
         'workshop': ('workshop.webp', 98),   # the toy workshop (Edit/Write): old one 90 wide + overhang
@@ -190,6 +224,7 @@ def frames(mask, drop_wide=True, props=False):
 SHIRT = {
     'magenta': lambda r, g, b: (r > 110) & (b > 90) & (g < 0.55 * np.minimum(r, b)) & (r - g > 70),
     'red': lambda r, g, b: (r > 120) & (g < 90) & (b < 90) & (r - g > 60),
+    'black': lambda r, g, b: (r < 70) & (g < 70) & (b < 70),     # the head chef's black jacket (anchors him)
 }
 
 
