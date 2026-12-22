@@ -1,13 +1,15 @@
 /* HD style of the Kitchen theme (Pixel/HD switch): same kitchen and story, but the line cooks are AI-made sprites
    (assets/sprites/kitchen/, built by tools/build-sprites.py, drawn with js/sprites.js) on the high-res layer.
    Poses without a sheet yet fall back to the standing one. The head chef is one too (lead_*, his own colours);
-   the scenery is still pixel. */
+   station pictures replace the pixel ones one by one (kitchen.js drawStatic). */
 (() => {
   const K = THEMES.kitchen;
-  const { SHEETS, blit } = spriteKit('assets/sprites/kitchen/');
+  const { SHEETS, blit, drawPic } = spriteKit('assets/sprites/kitchen/');
 
   registerStyle('kitchen', 'hd', {
     ...K,
+    hdScene: true,      // the scene is drawn at screen resolution, so station pictures keep their detail
+    drawPic,            // kitchen.js draws a station's picture in place of its pixel one when there is one
     drawChar(c, a, frame, t) {
       const scale = a.isSub ? .75 : 1;   // helpers (ลูกมือ) are the same cook, smaller
       let flip = a.flip;

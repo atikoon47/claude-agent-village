@@ -96,13 +96,17 @@
         R(c, x, y, w, 10, '#3a3f45'); R(c, x + 1, y + 1, w - 2, 8, '#4a3a34'); for (let i = x + 3; i < x + w - 2; i += 3) R(c, i, y + 2, 1, 6, '#5a463e');
       }
 
+      // the HD style draws a station's picture instead (tiles included) when it has one
+      const pic = (name, x, y) => !!(this.drawPic && this.drawPic(c, name, x, y));
+      const prepPic = pic('prep', 74, 57);
       // cool blue-tile backsplash behind the work stations
-      for (const [x0, x1] of [[20, 128], [274, 378]]) {
+      for (const [x0, x1] of [...(prepPic ? [] : [[20, 128]]), [274, 378]]) {
         R(c, x0, 22, x1 - x0, 13, '#a9cfdc');
         for (let y = 22; y < 35; y += 4) { R(c, x0, y + 3, x1 - x0, 1, '#7fa8b8'); for (let x = x0 + ((y - 22) / 4 % 2) * 3; x < x1; x += 6) R(c, x, y, 1, 3, '#7fa8b8'); }
         R(c, x0, 22, x1 - x0, 1, '#d6eef5'); R(c, x0 - 1, 21, 1, 14, '#5c3a22'); R(c, x1, 21, 1, 14, '#5c3a22');
       }
       // ── Prep station: utensil rail, boards of veg, salad bowl, little sink
+      if (!prepPic) {
       R(c, 30, 22, 96, 1, '#2b2b30');
       for (let i = 0; i < 9; i++) { const x = 34 + i * 10; R(c, x, 23, 1, 3, '#2b2b30');
         if (i % 3 === 0) { PX.ellipse(c, x, 29, 3, 2, '#3a3a40'); } else if (i % 3 === 1) { R(c, x, 26, 1, 5, '#9aa3aa'); PX.ellipse(c, x, 31, 2, 1, '#9aa3aa'); } else { R(c, x - 1, 26, 2, 6, '#c8ced3'); R(c, x - 1, 26, 2, 2, '#6b4424'); } }
@@ -114,6 +118,7 @@
       R(c, 70, 39, 5, 1, '#c8ced3'); R(c, 75, 39, 2, 1, '#3b2212');
       bowl(c, 89, 41, '#7fc35a');
       R(c, 104, 37, 18, 6, '#8e9aa3'); R(c, 106, 38, 14, 4, '#5c6b75'); R(c, 112, 33, 2, 5, '#c8ced3'); R(c, 112, 33, 5, 1, '#c8ced3');
+      }
 
       // ── Head chef pass: dark gantry with heat lamps (counter + plates drawn in drawLead)
       R(c, 156, 20, 88, 3, '#2b2b30'); R(c, 156, 20, 2, 24, '#2b2b30'); R(c, 242, 20, 2, 24, '#2b2b30');
