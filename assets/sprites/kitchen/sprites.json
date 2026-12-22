@@ -238,5 +238,37 @@
   "ax": 0,
   "ay": 225,
   "density": 4
+ },
+ "island": {
+  "w": 104,
+  "h": 33,
+  "frames": 1,
+  "ax": 0,
+  "ay": 32,
+  "density": 1
+ },
+ "island@4x": {
+  "w": 416,
+  "h": 131,
+  "frames": 1,
+  "ax": 0,
+  "ay": 130,
+  "density": 4
+ },
+ "check": {
+  "w": 92,
+  "h": 25,
+  "frames": 1,
+  "ax": 0,
+  "ay": 24,
+  "density": 1
+ },
+ "check@4x": {
+  "w": 368,
+  "h": 99,
+  "frames": 1,
+  "ax": 0,
+  "ay": 98,
+  "density": 4
  }
 }

@@ -29,7 +29,7 @@
     },
     drawPortrait(c, a) { if (!blit(c, 'idle', a.color, 0, a.x, 24, false)) K.drawChar.call(this, c, a, 0, 0); },
 
-    places: { ...K.places, read: { x: 48, y: 112 }, web: { x: 352, y: 112 } },   // clear of the wider drawn shelves
+    places: { ...K.places, read: { x: 48, y: 112 }, web: { x: 352, y: 112 }, wrap: { x: 92, y: 140 } },   // clear of the bigger drawn furniture
     leadSeat: { x: 200, y: 39 },   // only places his speech bubble: just above the toque
     // the head chef at the pass, between the brick wall (kitchen.js drawStatic) and the counter drawn over his legs.
     // Poses without a sheet yet (taste, call, walk) use the standing one.

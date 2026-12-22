@@ -165,17 +165,22 @@
       }
 
       // ── Island: bowls, board with veg, bottles, tray
+      if (!pic('island', 200, 129)) {
       counter(c, 150, 100, 100, 28);
       bowl(c, 162, 104, '#e8553f'); bowl(c, 176, 103, '#7fc35a'); bowl(c, 236, 104, '#7fc35a');
       R(c, 188, 98, 2, 6, '#3a3a40'); R(c, 192, 97, 3, 7, '#8a2a22'); R(c, 192, 96, 3, 1, '#f4d35e');
       R(c, 198, 100, 14, 5, '#c58b4f'); PX.ellipse(c, 203, 101, 2, 1, '#e8553f'); PX.ellipse(c, 208, 102, 2, 1, '#4fae52');
       R(c, 216, 99, 12, 6, '#a8703f'); R(c, 217, 100, 10, 4, '#e6dcc8'); R(c, 219, 101, 2, 2, '#e8553f'); R(c, 223, 101, 2, 2, '#f4d35e');
+      }
 
       // ── Quality check: counter with plates lined up, plants and a bin
+      const checkPic = pic('check', 93, 165);
+      if (!checkPic) {
       counter(c, 50, 146, 86, 18);
       R(c, 54, 138, 1, 8, '#2b2b30'); R(c, 130, 138, 1, 8, '#2b2b30'); R(c, 54, 138, 77, 1, '#2b2b30');
       for (const x of [66, 84, 102, 120]) plate(c, x, 150, FOOD[(x / 18 | 0) % 5]);
-      plant(c, 46, 168); plant(c, 140, 150, 1); R(c, 140, 156, 7, 9, '#5c6b75'); R(c, 139, 155, 9, 2, '#8e9aa3');
+      }
+      plant(c, checkPic ? 41 : 46, 168); plant(c, 140, 150, 1); R(c, 140, 156, 7, 9, '#5c6b75'); R(c, 139, 155, 9, 2, '#8e9aa3');
 
       // ── Service hatch: wooden pass-through with warm lamps under the counter lip
       R(c, 278, 150, 4, 22, '#5c3a22'); plant(c, 272, 170);
