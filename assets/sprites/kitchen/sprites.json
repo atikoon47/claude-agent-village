@@ -206,5 +206,37 @@
   "ax": 0,
   "ay": 100,
   "density": 4
+ },
+ "books": {
+  "w": 36,
+  "h": 59,
+  "frames": 1,
+  "ax": 0,
+  "ay": 58,
+  "density": 1
+ },
+ "books@4x": {
+  "w": 144,
+  "h": 235,
+  "frames": 1,
+  "ax": 0,
+  "ay": 234,
+  "density": 4
+ },
+ "pantry": {
+  "w": 39,
+  "h": 57,
+  "frames": 1,
+  "ax": 0,
+  "ay": 56,
+  "density": 1
+ },
+ "pantry@4x": {
+  "w": 156,
+  "h": 226,
+  "frames": 1,
+  "ax": 0,
+  "ay": 225,
+  "density": 4
  }
 }

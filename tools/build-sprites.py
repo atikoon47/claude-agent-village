@@ -126,6 +126,8 @@ SCENERY = {
         'pass_wall': ('pass_wall.webp', 96),         # Head Chef Pass (Permission): brick wall with heat lamps...
         # ...and the counter, drawn over the chef standing between them; it misses the room's baked-in light, so toned here
         'pass_counter': ('pass_counter.png', 96, {'gain': (.95, .86, .74)}),
+        'books': ('books.webp', 36),     # Recipe Books (Read/Grep): the cookbook shelf
+        'pantry': ('pantry.webp', 39),   # Pantry (web search): shelf of jars, two sacks on its left
     },
     'christmas': {
         'office': ('office.webp', 106),  # Santa's Office: the old one was 100 wide plus a 5 px roof overhang each side

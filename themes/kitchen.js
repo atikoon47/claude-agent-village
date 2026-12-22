@@ -147,17 +147,22 @@
       plant(c, 268, 58, 1);
 
       // ── Recipe books: tall shelf + reading stool and plant
+      if (!pic('books', 22, 142)) {
       R(c, 4, 80, 28, 62, '#5c3a22'); R(c, 6, 82, 24, 58, '#3b2414');
       for (let y = 82; y < 138; y += 14) { R(c, 6, y + 12, 24, 2, '#7a4a26');
         for (let x = 7; x < 29; x += 3) { const h = 9 + (rnd() < .4 ? 2 : 0); R(c, x, y + 12 - h, 2, h, ['#e8553f', '#3a7bd5', '#f4d35e', '#7fc35a', '#9b59b6', '#f2a03a'][Math.floor(rnd() * 6)]); } }
       R(c, 34, 116, 10, 3, '#a8703f'); R(c, 35, 119, 1, 6, '#6b4424'); R(c, 42, 119, 1, 6, '#6b4424');
-      plant(c, 40, 98); plant(c, 12, 160, 1); R(c, 6, 150, 14, 2, '#a8703f'); R(c, 8, 152, 1, 8, '#6b4424'); R(c, 17, 152, 1, 8, '#6b4424');
+      plant(c, 40, 98);
+      }
+      plant(c, 12, 160, 1); R(c, 6, 150, 14, 2, '#a8703f'); R(c, 8, 152, 1, 8, '#6b4424'); R(c, 17, 152, 1, 8, '#6b4424');
       jar(c, 8, 141, '#3a7bd5');
 
       // ── Pantry: shelf of jars + sacks
+      if (!pic('pantry', 376.5, 135)) {
       R(c, 368, 80, 28, 50, '#5c3a22'); R(c, 370, 82, 24, 46, '#3b2414');
       for (let y = 85, r = 0; y < 126; y += 14, r++) { R(c, 370, y + 11, 24, 2, '#7a4a26'); for (let k = 0; k < 3; k++) jar(c, 371 + k * 8, y + 2, ['#e8553f', '#7fc35a', '#f2a03a', '#c9863f'][(r + k) % 4]); }
       for (const [x, col] of [[358, '#d9c29b'], [362, '#c9ad80']]) { R(c, x - 3, 118, 8, 12, col); R(c, x - 2, 116, 6, 2, PX.shade(col, -.2)); R(c, x - 3, 129, 8, 1, PX.shade(col, -.3)); }
+      }
 
       // ── Island: bowls, board with veg, bottles, tray
       counter(c, 150, 100, 100, 28);
