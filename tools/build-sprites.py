@@ -123,6 +123,9 @@ SCENERY = {
     'kitchen': {
         'prep': ('prep.webp', 104),      # Prep Station (Edit/Write): counter, tiles and utensil rail
         'stove': ('stove.webp', 104),    # Stove Line (Bash/Test): burners 2 and 4 are empty, the game lights them
+        'pass_wall': ('pass_wall.webp', 96),         # Head Chef Pass (Permission): brick wall with heat lamps...
+        # ...and the counter, drawn over the chef standing between them; it misses the room's baked-in light, so toned here
+        'pass_counter': ('pass_counter.png', 96, {'gain': (.95, .86, .74)}),
     },
     'christmas': {
         'office': ('office.webp', 106),  # Santa's Office: the old one was 100 wide plus a 5 px roof overhang each side

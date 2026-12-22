@@ -121,10 +121,14 @@
       }
 
       // ── Head chef pass: dark gantry with heat lamps (counter + plates drawn in drawLead)
+      const passPic = pic('pass_wall', 200, 52);
+      this.heatLamps = passPic ? [[166, 29], [181, 29], [219, 29], [234, 29]] : [170, 186, 214, 230].map(x => [x, 32]);
+      if (!passPic) {
       R(c, 156, 20, 88, 3, '#2b2b30'); R(c, 156, 20, 2, 24, '#2b2b30'); R(c, 242, 20, 2, 24, '#2b2b30');
       for (const x of [170, 186, 214, 230]) { R(c, x, 23, 1, 6, '#2b2b30'); R(c, x - 3, 29, 7, 3, '#2b2b30'); R(c, x - 2, 32, 5, 2, '#ffd77a'); }
       R(c, 162, 34, 8, 8, '#cfd6db'); R(c, 163, 35, 6, 5, '#7fb6d9');
       R(c, 232, 34, 6, 8, '#e8e2d6'); R(c, 233, 35, 4, 2, '#9aa3aa');
+      }
       plant(c, 146, 58); plant(c, 254, 58);
 
       // ── Stove line: range with knobs, pots, spice shelf
@@ -220,7 +224,7 @@
         }
       });
       // heat lamps + sconces
-      for (const x of [170, 186, 214, 230]) { R(c, x - 2, 32, 5, 2, '#ffe9a8'); R(c, x, 32, 1, 1, '#ffffff'); }
+      for (const [x, y] of this.heatLamps) { R(c, x - 2, y, 5, 2, '#ffe9a8'); R(c, x, y, 1, 1, '#ffffff'); }
       for (const [x, y] of this.sconces) R(c, x - 1, y - 5, 2, 2, Math.sin(t * 3 + x) > -.8 ? '#fffbe0' : '#ffe9a8');
       // bubbling soup
       if (Math.floor(t * 4) % 2) R(c, this.pot[0] - 2 + Math.floor(t * 7) % 5, this.pot[1], 1, 1, '#f4d35e');
@@ -233,7 +237,7 @@
     },
     drawWeather(c, t) {
       this.burners.forEach(([x, y], i) => { if (i === 1 || i === 3) PX.glow(c, x, y - 2, 12 + Math.sin(t * 13 + i * 2) * 2, '255,120,40', .22, .7); });
-      for (const x of [170, 186, 214, 230]) PX.glow(c, x, 40, 8 + Math.sin(t * 5 + x), '255,160,60', .2, .7);
+      for (const [x, y] of this.heatLamps) PX.glow(c, x, y + 8, 8 + Math.sin(t * 5 + x), '255,160,60', .2, .7);
       for (const [x, y] of this.pendants) {
         PX.glow(c, x, y, 7, '255,220,150', .35, 1);
         PX.ellipse(c, x, y, 5, 3, '#24160f'); PX.ellipse(c, x, y, 4, 2, '#2f5b4a'); PX.ellipse(c, x, y - 1, 2, 1, '#4f8a72'); PX.rect(c, x - 1, y + 1, 3, 1, '#ffe9a8');

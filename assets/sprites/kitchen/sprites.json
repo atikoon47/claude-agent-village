@@ -174,5 +174,37 @@
   "ax": 0,
   "ay": 172,
   "density": 4
+ },
+ "pass_wall": {
+  "w": 96,
+  "h": 40,
+  "frames": 1,
+  "ax": 0,
+  "ay": 39,
+  "density": 1
+ },
+ "pass_wall@4x": {
+  "w": 384,
+  "h": 162,
+  "frames": 1,
+  "ax": 0,
+  "ay": 161,
+  "density": 4
+ },
+ "pass_counter": {
+  "w": 96,
+  "h": 25,
+  "frames": 1,
+  "ax": 0,
+  "ay": 24,
+  "density": 1
+ },
+ "pass_counter@4x": {
+  "w": 384,
+  "h": 101,
+  "frames": 1,
+  "ax": 0,
+  "ay": 100,
+  "density": 4
  }
 }

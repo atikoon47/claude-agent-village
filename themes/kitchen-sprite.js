@@ -29,17 +29,18 @@
     },
     drawPortrait(c, a) { if (!blit(c, 'idle', a.color, 0, a.x, 24, false)) K.drawChar.call(this, c, a, 0, 0); },
 
-    // the head chef at the pass: hidden below the counter top (the pixel theme draws the counter itself).
+    leadSeat: { x: 200, y: 39 },   // only places his speech bubble: just above the toque
+    // the head chef at the pass, between the brick wall (kitchen.js drawStatic) and the counter drawn over his legs.
     // Poses without a sheet yet (taste, call, walk) use the standing one.
     drawLead(c, t, busy, L) {
-      if (!SHEETS.lead_idle) return K.drawLead.call(this, c, t, busy, L);
+      if (!SHEETS.lead_idle || !SHEETS.pass_counter) return K.drawLead.call(this, c, t, busy, L);
       if (L.atDesk) {
         const [sheet, f] = L.stamp > 0 && SHEETS.lead_stamp ? ['lead_stamp', Math.min(2, Math.floor((.7 - L.stamp) / .7 * 3))]
           : L.wave > 0 && SHEETS.lead_wave ? ['lead_wave', Math.floor(t * 5)]
           : ['lead_idle', 0];
-        blit(c, sheet, null, f, 200, 53, false, 1, true, 45);
+        blit(c, sheet, null, f, 200, 42, false, 1, true);
       }
-      K.drawLead.call(this, c, t, busy, { ...L, atDesk: false });   // just the counter
+      drawPic(c, 'pass_counter', 200, 57);
     },
     // out on the floor checking on a cook
     drawLeadChar(c, L, t) {
