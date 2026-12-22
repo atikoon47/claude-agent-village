@@ -122,6 +122,7 @@ THEMES = {
 SCENERY = {
     'kitchen': {
         'prep': ('prep.webp', 104),      # Prep Station (Edit/Write): counter, tiles and utensil rail
+        'stove': ('stove.webp', 104),    # Stove Line (Bash/Test): burners 2 and 4 are empty, the game lights them
     },
     'christmas': {
         'office': ('office.webp', 106),  # Santa's Office: the old one was 100 wide plus a 5 px roof overhang each side

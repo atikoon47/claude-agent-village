@@ -158,5 +158,21 @@
   "ax": 0,
   "ay": 172,
   "density": 4
+ },
+ "stove": {
+  "w": 104,
+  "h": 43,
+  "frames": 1,
+  "ax": 0,
+  "ay": 42,
+  "density": 1
+ },
+ "stove@4x": {
+  "w": 416,
+  "h": 173,
+  "frames": 1,
+  "ax": 0,
+  "ay": 172,
+  "density": 4
  }
 }

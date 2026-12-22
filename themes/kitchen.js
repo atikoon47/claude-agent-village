@@ -98,9 +98,9 @@
 
       // the HD style draws a station's picture instead (tiles included) when it has one
       const pic = (name, x, y) => !!(this.drawPic && this.drawPic(c, name, x, y));
-      const prepPic = pic('prep', 74, 57);
+      const prepPic = pic('prep', 74, 57), stovePic = pic('stove', 326, 57);
       // cool blue-tile backsplash behind the work stations
-      for (const [x0, x1] of [...(prepPic ? [] : [[20, 128]]), [274, 378]]) {
+      for (const [x0, x1] of [...(prepPic ? [] : [[20, 128]]), ...(stovePic ? [] : [[274, 378]])]) {
         R(c, x0, 22, x1 - x0, 13, '#a9cfdc');
         for (let y = 22; y < 35; y += 4) { R(c, x0, y + 3, x1 - x0, 1, '#7fa8b8'); for (let x = x0 + ((y - 22) / 4 % 2) * 3; x < x1; x += 6) R(c, x, y, 1, 3, '#7fa8b8'); }
         R(c, x0, 22, x1 - x0, 1, '#d6eef5'); R(c, x0 - 1, 21, 1, 14, '#5c3a22'); R(c, x1, 21, 1, 14, '#5c3a22');
@@ -128,14 +128,18 @@
       plant(c, 146, 58); plant(c, 254, 58);
 
       // ── Stove line: range with knobs, pots, spice shelf
+      // where the flames, the bubbling soup and the steam go
+      this.burners = stovePic ? [[289, 36], [314, 36], [338, 36], [363, 36]] : [0, 1, 2, 3].map(i => [288 + i * 24, 42]);
+      this.pot = stovePic ? [289, 29] : [288, 33]; this.pan = stovePic ? [338, 32] : [336, 38];
+      if (!stovePic) {
       R(c, 280, 22, 92, 2, '#6b4424'); for (let i = 0; i < 10; i++) R(c, 284 + i * 9, 18, 5, 4, ['#e8553f', '#f4d35e', '#7fc35a', '#c9863f', '#ffffff'][i % 5]);
       R(c, 276, 36, 100, 20, '#2e2e33'); R(c, 276, 46, 100, 10, '#3a3a42'); R(c, 276, 55, 100, 1, '#1c1c20'); R(c, 276, 36, 100, 1, '#55555c');
       for (let x = 281; x < 374; x += 8) { PX.ellipse(c, x, 50, 1, 1, '#c8ced3'); R(c, x - 2, 53, 5, 1, '#202024'); }
-      this.burners = [];
-      for (let i = 0; i < 4; i++) { const bx = 288 + i * 24; PX.ellipse(c, bx, 42, 6, 3, '#18181b'); PX.ellipse(c, bx, 42, 4, 2, '#3c3c44'); this.burners.push([bx, 42]); }
+      for (const [bx, by] of this.burners) { PX.ellipse(c, bx, by, 6, 3, '#18181b'); PX.ellipse(c, bx, by, 4, 2, '#3c3c44'); }
       R(c, 282, 34, 12, 7, '#7e8a94'); PX.ellipse(c, 288, 34, 6, 2, '#9aa3aa'); PX.ellipse(c, 288, 34, 5, 1, '#c9a23a');
       PX.ellipse(c, 336, 40, 7, 3, '#3a3a40'); PX.ellipse(c, 336, 39, 5, 2, '#f2a03a'); R(c, 343, 40, 7, 1, '#3a3a40');
       R(c, 366, 30, 10, 6, '#c58b4f'); R(c, 367, 31, 8, 4, '#e6dcc8');
+      }
       plant(c, 268, 58, 1);
 
       // ── Recipe books: tall shelf + reading stool and plant
@@ -219,10 +223,10 @@
       for (const x of [170, 186, 214, 230]) { R(c, x - 2, 32, 5, 2, '#ffe9a8'); R(c, x, 32, 1, 1, '#ffffff'); }
       for (const [x, y] of this.sconces) R(c, x - 1, y - 5, 2, 2, Math.sin(t * 3 + x) > -.8 ? '#fffbe0' : '#ffe9a8');
       // bubbling soup
-      if (Math.floor(t * 4) % 2) R(c, 286 + Math.floor(t * 7) % 5, 33, 1, 1, '#f4d35e');
+      if (Math.floor(t * 4) % 2) R(c, this.pot[0] - 2 + Math.floor(t * 7) % 5, this.pot[1], 1, 1, '#f4d35e');
       // steam
       steam.forEach((s, i) => {
-        const k = (t * .3 + s.k) % 1, src = [[288, 32], [336, 37], [312, 186]][i % 3];
+        const k = (t * .3 + s.k) % 1, src = [[this.pot[0], this.pot[1] - 1], [this.pan[0], this.pan[1] - 1], [312, 186]][i % 3];
         c.fillStyle = `rgba(255,255,255,${(i % 3 === 2 ? .3 : .5) * (1 - k)})`;
         c.fillRect(Math.round(src[0] + Math.sin(k * 7 + s.s * 6) * 4), Math.round(src[1] - k * (i % 3 === 2 ? 14 : 26)), 2, 2);
       });
