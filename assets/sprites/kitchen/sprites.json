@@ -270,5 +270,53 @@
   "ax": 0,
   "ay": 98,
   "density": 4
+ },
+ "hatch": {
+  "w": 108,
+  "h": 28,
+  "frames": 1,
+  "ax": 0,
+  "ay": 27,
+  "density": 1
+ },
+ "hatch@4x": {
+  "w": 432,
+  "h": 113,
+  "frames": 1,
+  "ax": 0,
+  "ay": 112,
+  "density": 4
+ },
+ "tickets": {
+  "w": 68,
+  "h": 34,
+  "frames": 1,
+  "ax": 0,
+  "ay": 33,
+  "density": 1
+ },
+ "tickets@4x": {
+  "w": 272,
+  "h": 136,
+  "frames": 1,
+  "ax": 0,
+  "ay": 135,
+  "density": 4
+ },
+ "dishes": {
+  "w": 100,
+  "h": 31,
+  "frames": 1,
+  "ax": 0,
+  "ay": 30,
+  "density": 1
+ },
+ "dishes@4x": {
+  "w": 400,
+  "h": 124,
+  "frames": 1,
+  "ax": 0,
+  "ay": 123,
+  "density": 4
  }
 }

@@ -130,6 +130,9 @@ SCENERY = {
         'pantry': ('pantry.webp', 39),   # Pantry (web search): shelf of jars, two sacks on its left
         'island': ('island.png', 104),   # the island in the middle, where idle cooks gather
         'check': ('check.png', 92),      # Quality Check (wrapping up): four finished plates
+        'hatch': ('hatch.png', 108),     # Service Hatch (delivering): empty, the game adds the bell and the plates
+        'tickets': ('tickets.png', 68),  # Order Tickets (new tasks)
+        'dishes': ('dishes.png', 100),   # Cleaning Station
     },
     'christmas': {
         'office': ('office.webp', 106),  # Santa's Office: the old one was 100 wide plus a 5 px roof overhang each side

@@ -183,23 +183,32 @@
       plant(c, checkPic ? 41 : 46, 168); plant(c, 140, 150, 1); R(c, 140, 156, 7, 9, '#5c6b75'); R(c, 139, 155, 9, 2, '#8e9aa3');
 
       // ── Service hatch: wooden pass-through with warm lamps under the counter lip
-      R(c, 278, 150, 4, 22, '#5c3a22'); plant(c, 272, 170);
+      const hatchPic = pic('hatch', 341, 172);
+      this.hatchLamps = hatchPic ? [[362, 165], [383, 165]] : [[348, 163], [384, 163]];
+      plant(c, 272, 170);
+      if (!hatchPic) {
+      R(c, 278, 150, 4, 22, '#5c3a22');
       R(c, 282, 156, 112, 16, '#5c3a22'); R(c, 282, 150, 112, 6, '#a8703f'); R(c, 282, 150, 112, 1, '#d09a60'); R(c, 282, 156, 112, 1, '#3b2414');
       for (let x = 286; x < 392; x += 10) R(c, x, 158, 1, 12, '#4a2e1c');
       R(c, 290, 146, 8, 4, '#e6dcc8'); R(c, 291, 147, 6, 2, '#fffdf5');
-      this.hatchLamps = [[348, 163], [384, 163]];
       for (const [x, y] of this.hatchLamps) { R(c, x - 3, y - 3, 7, 6, '#2b1a10'); R(c, x - 2, y - 2, 5, 4, '#ffd77a'); }
+      }
 
       // ── Order tickets: cashier counter with POS screen and ticket spike
+      if (!pic('tickets', 200, 215)) {
       counter(c, 164, 196, 72, 18, '#e6dcc8', '#7a5030');
       R(c, 172, 190, 8, 8, '#fffbe8'); R(c, 173, 192, 6, 1, '#9aa3aa'); R(c, 173, 194, 4, 1, '#9aa3aa'); R(c, 170, 196, 2, 1, '#8a2a22');
       R(c, 182, 194, 3, 3, '#e8553f'); R(c, 186, 193, 2, 4, '#f4d35e');
       R(c, 220, 182, 14, 11, '#2b2b30'); R(c, 221, 183, 12, 8, '#4a6a7a'); R(c, 222, 184, 5, 2, '#8fc0d6'); R(c, 226, 193, 2, 3, '#2b2b30');
       R(c, 206, 194, 8, 3, '#7fc35a'); R(c, 207, 192, 2, 2, '#4fae52');
+      }
       this.counterLamps = [[168, 222], [232, 222]];
       for (const [x, y] of this.counterLamps) { R(c, x - 3, y - 4, 7, 7, '#2b1a10'); R(c, x - 2, y - 3, 5, 5, '#ffd77a'); }
 
       // ── Cleaning station: dish rack, double sink, dishwasher
+      const dishPic = pic('dishes', 334, 209);
+      this.sink = dishPic ? [333, 187] : [312, 186];
+      if (!dishPic) {
       R(c, 284, 186, 96, 22, '#7e8a94'); R(c, 284, 186, 96, 5, '#c8ced3'); R(c, 284, 186, 96, 1, '#eef2f4'); R(c, 284, 207, 96, 2, 'rgba(0,0,0,.2)');
       for (let i = 0; i < 5; i++) { PX.ellipse(c, 292, 180 - i * 2, 6, 2, '#9aa3aa'); PX.ellipse(c, 292, 179 - i * 2, 6, 1, '#ffffff'); }
       R(c, 302, 188, 18, 5, '#5c6b75'); R(c, 324, 188, 18, 5, '#5c6b75'); R(c, 304, 189, 14, 3, '#7fb6d9'); R(c, 305, 189, 4, 1, '#cfe8f5');
@@ -207,6 +216,7 @@
       for (let x = 288; x < 344; x += 14) { R(c, x, 194, 12, 11, '#8e9aa3'); R(c, x + 5, 196, 3, 1, '#c8ced3'); }
       R(c, 348, 188, 14, 19, '#3a5a8a'); R(c, 349, 190, 12, 2, '#5a7aaa'); R(c, 353, 194, 4, 1, '#c8ced3');
       R(c, 364, 180, 14, 27, '#3a5a8a'); R(c, 365, 182, 12, 11, '#2b4a78'); R(c, 365, 195, 12, 10, '#2b4a78'); R(c, 375, 186, 1, 3, '#c8ced3');
+      }
       plant(c, 276, 208); plant(c, 388, 208, 1);
 
       // corner plants
@@ -240,7 +250,7 @@
       if (Math.floor(t * 4) % 2) R(c, this.pot[0] - 2 + Math.floor(t * 7) % 5, this.pot[1], 1, 1, '#f4d35e');
       // steam
       steam.forEach((s, i) => {
-        const k = (t * .3 + s.k) % 1, src = [[this.pot[0], this.pot[1] - 1], [this.pan[0], this.pan[1] - 1], [312, 186]][i % 3];
+        const k = (t * .3 + s.k) % 1, src = [[this.pot[0], this.pot[1] - 1], [this.pan[0], this.pan[1] - 1], this.sink][i % 3];
         c.fillStyle = `rgba(255,255,255,${(i % 3 === 2 ? .3 : .5) * (1 - k)})`;
         c.fillRect(Math.round(src[0] + Math.sin(k * 7 + s.s * 6) * 4), Math.round(src[1] - k * (i % 3 === 2 ? 14 : 26)), 2, 2);
       });
