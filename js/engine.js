@@ -25,10 +25,33 @@
     theme.drawStatic(shctx);
   }
   // a theme's pictures finished loading after the scene was drawn: draw it again with them
-  addEventListener('av:sprites', () => { if (!theme) return; sctx.clearRect(0, 0, W, H); theme.drawStatic(sctx); renderStaticHD(); showWhenLoaded(); renderCards(); });
+  addEventListener('av:sprites', () => { if (!theme) return; sctx.clearRect(0, 0, W, H); theme.drawStatic(sctx); renderStaticHD(); mountScene(); fit(); showWhenLoaded(); renderCards(); });
   // the map stays blank until the theme's pictures are in, so the code-drawn art under them never flashes up
   const loaded = () => !theme.ready || theme.ready();
-  function showWhenLoaded() { for (const c of [cv, hd, mini]) c.style.visibility = loaded() ? '' : 'hidden'; }
+  function showWhenLoaded() {
+    for (const c of [cv, hd, mini]) c.style.visibility = loaded() ? '' : 'hidden';
+    if (scene) cv.style.visibility = hd.style.visibility = 'hidden';
+    overlay.style.visibility = theme.scene3d && !loaded() ? 'hidden' : '';   // its labels need the 3D camera to know where to go
+  }
+  // a theme may bring its own 3D scene instead of drawing on the canvases: it gets the same agents, and answers
+  // project() so the labels, bubbles and clicks below still find them
+  let scene = null;
+  const tapped = new WeakSet();
+  function mountScene() {
+    const next = theme.scene3d ? theme.scene3d() : null;
+    if (next === scene) return;
+    if (scene) scene.el.remove();
+    scene = next;
+    if (!scene) return;
+    hd.after(scene.el);
+    if (tapped.has(scene)) return;
+    tapped.add(scene);
+    let dx = 0, dy = 0;   // a drag turns the camera, only a tap picks someone
+    scene.canvas.addEventListener('pointerdown', e => { dx = e.clientX; dy = e.clientY; });
+    scene.canvas.addEventListener('click', e => { if (Math.hypot(e.clientX - dx, e.clientY - dy) < 6) tap(e); });
+  }
+  // a point on the map, h above the ground -> pixels on the stage (who: the character it belongs to)
+  const at = (x, y, h = 0, who) => scene ? scene.project(x, y, h, who) : { x: x * scale, y: (y - h) * scale, z: 100 + Math.round(y) };
 
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
   const val = v => typeof v === 'function' ? v() : v;
@@ -78,7 +101,7 @@
   function addAgent() {
     if (crewNext >= CREW.length) return;
     const [n, c] = CREW[crewNext]; const p = theme.places.idle;
-    const a = makeAgent({ name: n, color: c, crewIdx: crewNext++, x: p.x + rnd(-30, 30), y: p.y + rnd(-4, 4) });
+    const a = makeAgent({ name: n, color: c, crewIdx: crewNext++, x: p.x + rnd(-1, 1) * (theme.spread || 30), y: p.y + rnd(-4, 4) });
     log(a, 'เข้ากะทำงาน 👋'); bossGreet(a);
     $('#addAgent').disabled = crewNext >= CREW.length;
   }
@@ -110,7 +133,7 @@
       const a = inspectQueue[0];
       if (a && a.inspArrived && boss.stamp <= 0) {
         inspectQueue.shift(); a.inspected = true; boss.stamp = .7;
-        const p = bossFront(); puff(p.x + 4, p.y - 22, '✅'); bossSay('✅', `${a.name} ผ่าน!`, 1.6);
+        const p = bossFront(); puff(p.x + 4, p.y, '✅', 22); bossSay('✅', `${a.name} ผ่าน!`, 1.6);
       }
       if (!needDesk) {
         boss.patrolIn -= dt;
@@ -131,13 +154,12 @@
     if (boss.mode === 'toAgent') {
       const a = boss.target;
       if (!agents.includes(a)) boss.mode = 'return';
-      else { tx = a.x + (a.x >= boss.x ? -11 : 11); ty = a.y + 1; }
+      else { const b = theme.beside ? theme.beside(a) : { x: a.x + (a.x >= boss.x ? -11 : 11), y: a.y + 1 }; tx = b.x; ty = b.y; }
     }
     if (boss.mode === 'watch') { boss.t += dt; if (boss.t > 2.6) boss.mode = 'return'; }
     if (boss.mode === 'return') { const f = bossFront(); tx = f.x; ty = f.y; }
     if (tx != null) {
-      const dx = tx - boss.x, dy = ty - boss.y, d = Math.hypot(dx, dy), v = 34 * dt;
-      if (d > 1) { const k = Math.min(1, v / d); boss.x += dx * k; boss.y += dy * k; if (Math.abs(dx) > .3) boss.flip = dx < 0; boss.walking = true; }
+      if (Math.hypot(tx - boss.x, ty - boss.y) > 1) { walkTo(boss, { x: tx, y: ty }, 34 * dt); boss.walking = true; }
       else {
         boss.walking = false;
         if (boss.mode === 'toAgent') { boss.mode = 'watch'; boss.t = 0; boss.flip = boss.target.x < boss.x; boss.wave = 1; bossSay('👍', pick(['เยี่ยมมาก!', 'ทำต่อเลย', 'สู้ๆ นะ', 'งานสวย!'])); }
@@ -166,7 +188,7 @@
     }
     if (a) return a;
     const { name, crewIdx } = nameFor(sid), p = theme.places.idle;
-    a = makeAgent({ name, color: CREW[crewIdx][1], crewIdx, x: p.x + rnd(-30, 30), y: p.y + rnd(-4, 4), live: true, sid, project });
+    a = makeAgent({ name, color: CREW[crewIdx][1], crewIdx, x: p.x + rnd(-1, 1) * (theme.spread || 30), y: p.y + rnd(-4, 4), live: true, sid, project });
     if (ctxTokens) { a.ctxTokens = ctxTokens; a.ctx = Math.min(1, ctxTokens / (ctxTokens > 200000 ? 1000000 : 200000)); }
     a.seen = Date.now(); bySid.set(sid, a); if (!quiet) { log(a, `เปิด session ใน ${esc(project || 'โปรเจกต์')} 👋`); bossGreet(a); }
     return a;
@@ -242,8 +264,8 @@
     if (a.cur && a.cur.type === 'perm' && !a.approved) {
       a.approved = true; const i = permQueue.indexOf(a); if (i >= 0) permQueue.splice(i, 1);
       const p = theme.places.permission;
-      if (ok) { puff(p.x, p.y - 20, '✅'); log(a, 'ได้รับอนุมัติในแอปแล้ว ✅', 'good'); }
-      else { puff(p.x, p.y - 20, '🚫'); log(a, 'ไม่ได้อนุมัติ หรือยกเลิกไป', 'warn'); }
+      if (ok) { puff(p.x, p.y, '✅', 20); log(a, 'ได้รับอนุมัติในแอปแล้ว ✅', 'good'); }
+      else { puff(p.x, p.y, '🚫', 20); log(a, 'ไม่ได้อนุมัติ หรือยกเลิกไป', 'warn'); }
     }
   }
   function onLive(e) {
@@ -387,7 +409,7 @@
         case 'end':
           yield { type: 'follow' };
           yield { type: 'work', dur: .8, icon: '📋', text: 'ส่งผลให้ ' + a.parent.name, st: 'ส่งผลลัพธ์' };
-          puff(a.x, a.y - 10, '✨'); a.parent.kids = Math.max(0, a.parent.kids - 1);
+          puff(a.x, a.y, '✨', 10); a.parent.kids = Math.max(0, a.parent.kids - 1);
           return;
         case 'leave': yield go('idle'); if (it.why) log(a, `กลับบ้าน (${it.why})`); else if (a.isSub) log(a, 'ปิด session แล้ว'); return; // a session's own SessionEnd is logged on arrival
       }
@@ -474,13 +496,14 @@
     yield { type: 'follow' };
     yield { type: 'work', dur: 1, icon: '📋', text: 'ส่งผลให้ ' + a.parent.name, st: 'ส่งผลลัพธ์' };
     log(a, `ส่งผลให้ ${a.parent.name} แล้วกลับ`, 'good');
-    puff(a.x, a.y - 10, '✨');
+    puff(a.x, a.y, '✨', 10);
     a.parent.kids--;
   }
   function pickTool() { let r = Math.random() * TOOLS.reduce((s, t) => s + t.w, 0); for (const t of TOOLS) if ((r -= t.w) < 0) return t; return TOOLS[0]; }
 
   /* ---------------- action runner ---------------- */
   function setBub(a, icon, text, bar) {
+    a.says = !!icon;   // pickVisible hides it off-screen and must know whether to bring it back
     if (!icon) { a.bub.style.display = 'none'; return; }
     a.bub.style.display = 'block';
     a.bub.querySelector('.ic').textContent = icon;
@@ -490,10 +513,10 @@
   }
   function targetXY(a) {
     const c = a.cur;
-    if (c && c.type === 'perm') { const p = theme.places.permission, i = Math.max(0, permQueue.indexOf(a)), q = theme.queue || { dx: -14, gap: 10, alt: 3 };
+    if (c && c.type === 'perm') { const p = theme.places.permission, i = Math.max(0, permQueue.indexOf(a)); if (theme.queueAt) return theme.queueAt(i, 'perm'); const q = theme.queue || { dx: -14, gap: 10, alt: 3 };
       return { x: p.x + q.dx - i * q.gap, y: p.y + (i % 2 ? q.alt : 0) }; }
     if (c && c.type === 'follow') return { x: a.parent.x + 9, y: a.parent.y + 2 };
-    if (c && c.type === 'inspect') { const p = theme.places.permission, q = theme.queue || { dx: -14, gap: 10 }, i = Math.max(0, inspectQueue.indexOf(a)); return { x: p.x - q.dx + i * q.gap, y: p.y + 1 }; }
+    if (c && c.type === 'inspect') { const p = theme.places.permission, q = theme.queue || { dx: -14, gap: 10 }, i = Math.max(0, inspectQueue.indexOf(a)); if (theme.queueAt) return theme.queueAt(i, 'inspect'); return { x: p.x - q.dx + i * q.gap, y: p.y + 1 }; }
     if (!a.target) return { x: a.x, y: a.y };
     const p = theme.places[a.target.role];
     return { x: p.x + a.target.ox, y: p.y + a.target.oy };
@@ -523,12 +546,18 @@
       case 'follow': setBub(a, null); a.status = 'กลับไปหา ' + a.parent.name; break;
     }
   }
+  // one step of length v towards the target: straight there, or by the theme's own paths (theme.steer gives the next point)
+  function walkTo(o, to, v) {
+    if (theme.steer) { to = theme.steer(o, to); v *= (typeof theme.pace === 'function' ? theme.pace(o) : theme.pace) || 1; }
+    const dx = to.x - o.x, dy = to.y - o.y, d = Math.hypot(dx, dy); if (!d) return;
+    const k = Math.min(1, v / d); o.x += dx * k; o.y += dy * k; if (Math.abs(dx) > .3) o.flip = dx < 0;
+  }
   function step(a, dt) {
     const c = a.cur; a.t += dt;
     const moving = c.type === 'walk' || c.type === 'perm' || c.type === 'follow' || c.type === 'inspect';
     if (moving) {
-      const tg = targetXY(a), dx = tg.x - a.x, dy = tg.y - a.y, d = Math.hypot(dx, dy), v = (a.isSub ? 46 : 38) * dt;
-      if (d > .8) { const k = Math.min(1, v / d); a.x += dx * k; a.y += dy * k; if (Math.abs(dx) > .3) a.flip = dx < 0; a.walking = true; }
+      const tg = targetXY(a);
+      if (Math.hypot(tg.x - a.x, tg.y - a.y) > .8) { walkTo(a, tg, (a.isSub ? 46 : 38) * dt); a.walking = true; }
       else { a.walking = false; if (c.type === 'inspect') a.inspArrived = true; else if (c.type !== 'perm') return true; }
     } else a.walking = false;
     switch (c.type) {
@@ -543,7 +572,7 @@
       case 'work': a.bub.querySelector('.bar b').style.width = Math.min(100, a.t / c.dur * 100) + '%'; return a.t >= c.dur;
       case 'error': return a.t >= 1.8;
       case 'compact': a.bub.querySelector('.bar b').style.width = Math.min(100, a.t / 1.4 * 100) + '%';
-        if (a.t >= 1.4) { a.ctx = .3; puff(a.x, a.y - 14, '✨'); return true; } return false;
+        if (a.t >= 1.4) { a.ctx = .3; puff(a.x, a.y, '✨', 14); return true; } return false;
       case 'perm':
         if (mode === 'demo' && autoApprove && a.t > 6 && permQueue[0] === a) approve(a, false);
         return a.approved;
@@ -557,7 +586,7 @@
     if (mode === 'live') { if (byUser && a.cur && a.cur.type === 'perm') log(a, 'กดอนุมัติในแอป Claude นะ (หน้านี้แสดงผลอย่างเดียว)', 'warn'); return; }
     if (!a.cur || a.cur.type !== 'perm' || a.approved) return;
     a.approved = true; permQueue.splice(permQueue.indexOf(a), 1);
-    const p = theme.places.permission; puff(p.x, p.y - 20, '✅');
+    const p = theme.places.permission; puff(p.x, p.y, '✅', 20);
     log(a, byUser ? w().youApprove : w().leadAuto, 'good');
   }
   function tickCarrier(dt) {
@@ -570,12 +599,13 @@
 
   /* ---------------- fx ---------------- */
   function confetti(x, y) {
+    if (scene) return;   // the 3D scene shows an error in its own way
     const cols = ['#ff5a4e', '#ffd54a', '#6fd3ff', '#9fe0a8', '#ff9ad5', '#fff'];
     for (let i = 0; i < 18; i++) particles.push({ x, y, vx: rnd(-30, 30), vy: rnd(-45, -10), life: 1, col: pick(cols) });
   }
-  function puff(x, y, ch) {
+  function puff(x, y, ch, h = 0) {
     const p = document.createElement('div'); p.className = 'puff'; p.textContent = ch;
-    p.style.left = x * scale + 'px'; p.style.top = y * scale + 'px';
+    const q = at(x, y, h); p.style.left = q.x + 'px'; p.style.top = q.y + 'px';
     overlay.appendChild(p); setTimeout(() => p.remove(), 1000);
   }
 
@@ -583,17 +613,24 @@
   function fit() {
     const r = mapCell.getBoundingClientRect();
     scale = Math.max(1, Math.min((r.width - 8) / W, (r.height - 8) / H));
-    stageBox.style.width = W * scale + 'px'; stageBox.style.height = H * scale + 'px';
+    // a 3D scene has no fixed shape, so it takes the whole space
+    stageBox.style.width = (scene ? r.width - 12 : W * scale) + 'px'; stageBox.style.height = (scene ? r.height - 12 : H * scale) + 'px';
+    if (scene) scene.resize(Math.round(r.width - 12), Math.round(r.height - 12));
     const dpr = devicePixelRatio || 1, hw = Math.round(W * scale * dpr), hh = Math.round(H * scale * dpr);
     if (hd.width !== hw || hd.height !== hh) { hd.width = hw; hd.height = hh; renderStaticHD(); }
-    document.querySelectorAll('.sign').forEach(s => { s.style.left = s.dataset.x * scale + 'px'; s.style.top = s.dataset.y * scale + 'px'; });
+    placeSigns();
     document.documentElement.style.setProperty('--px', scale);
   }
   addEventListener('resize', fit);
+  function placeSigns() {
+    for (const s of overlay.querySelectorAll('.sign')) { const q = at(+s.dataset.x, +s.dataset.y, scene ? +s.dataset.h : 0); s.style.left = q.x + 'px'; s.style.top = q.y + 'px'; s.style.visibility = q.off ? 'hidden' : ''; }
+  }
 
   /* ---------------- theme switching ---------------- */
   function setTheme(id) {
     theme = THEMES[id] || THEMES[THEME_ORDER[0]];
+    if (theme.enter) theme.enter();   // starts loading what only this theme needs
+    mountScene();
     sctx.clearRect(0, 0, W, H); theme.drawStatic(sctx);   // low-res copy: minimap (and the scene unless hdScene)
     renderStaticHD(); showWhenLoaded();
     for (const [k, v] of Object.entries(theme.ui)) document.documentElement.style.setProperty('--' + k, v);
@@ -604,7 +641,7 @@
     overlay.dataset.signs = theme.signStyle || '';
     for (const s of theme.signs) {
       const d = document.createElement('div'); d.className = 'sign' + (s.small ? ' small' : '');
-      d.dataset.x = s.x; d.dataset.y = s.y;
+      d.dataset.x = s.x; d.dataset.y = s.y; d.dataset.h = s.h || 0;
       d.innerHTML = `<span class="si">${s.icon}</span><span><b>${s.text}</b><small>${s.sub}</small></span>`;
       overlay.prepend(d);
     }
@@ -618,8 +655,8 @@
 
   /* ---------------- panels ---------------- */
   function portrait(drawFn) {
-    const c = document.createElement('canvas'); c.width = 16; c.height = 25; c.className = 'pt';
-    const g = c.getContext('2d'); if (loaded()) drawFn(g); return c;
+    const k = theme.portraitScale || 1, c = document.createElement('canvas'); c.width = 16 * k; c.height = 25 * k; c.className = 'pt' + (k > 1 ? ' fine' : '');
+    const g = c.getContext('2d'); g.scale(k, k); if (loaded()) drawFn(g); return c;
   }
   // The 400x240 scene gets unreadable past ~10 characters, so only the most important ones are drawn:
   // anyone waiting for approval first, then sessions before helpers, oldest first. The rest keep working off-screen.
@@ -628,7 +665,7 @@
     const rank = a => (a.mode === 'perm' && !a.approved ? 0 : 2) + (a.isSub ? 1 : 0);
     const order = [...agents].sort((p, q) => rank(p) - rank(q) || p.id - q.id);
     let hidden = 0;
-    order.forEach((a, i) => { const h = i >= MAX_IN_SCENE; a.hidden = h; hidden += h; a.bub.style.display = a.tag.style.display = h ? 'none' : ''; a.card?.classList.toggle('offstage', h); });
+    order.forEach((a, i) => { const h = i >= MAX_IN_SCENE; a.hidden = h; hidden += h; a.tag.style.display = h ? 'none' : ''; a.bub.style.display = h || !a.says ? 'none' : 'block'; a.card?.classList.toggle('offstage', h); });
     offstage.style.display = hidden ? '' : 'none';
     offstage.textContent = `+${hidden} ตัวทำงานนอกฉาก`;
   }
@@ -775,18 +812,45 @@
   compactQ.addEventListener('change', applyCompact); applyCompact();
   $('#addAgent').onclick = addAgent;
   document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => setMode(b.dataset.m));
-  cv.addEventListener('click', e => {
-    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / scale, y = (e.clientY - r.top) / scale;
-    let best = null, bd = 12;
-    for (const a of agents) { const d = Math.hypot(a.x - x, a.y - 6 - y); if (d < bd) { bd = d; best = a; } }
+  function tap(e) {
+    const r = stageBox.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    let best = null, bd = 12 * scale;
+    for (const a of agents) { if (a.hidden) continue; const q = at(a.x, a.y, 6, a), d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = a; } }
     if (best) approve(best, true);
-  });
+  }
+  cv.addEventListener('click', tap);
 
   /* ---------------- main loop ---------------- */
   ctx.imageSmoothingEnabled = false;
   setTheme(location.hash.slice(1));
   setMode('demo');
   connect();
+
+  // the canvas themes: scene, carrier, characters back to front, particles, weather
+  function drawFlat(t, rdt) {
+    hctx.setTransform(1, 0, 0, 1, 0, 0); hctx.clearRect(0, 0, hd.width, hd.height);
+    const g = theme.hdScene ? hctx : ctx;   // where the scene is drawn this frame
+    if (theme.hdScene) hctx.drawImage(staticHD, 0, 0); else ctx.drawImage(staticLayer, 0, 0);
+    hctx.setTransform(hd.width / W, 0, 0, hd.height / H, 0, 0); hctx.imageSmoothingEnabled = false;
+    theme.drawAmbient(g, t);
+    theme.drawCarrier(g, car, t);
+    boss.frame = boss.walking ? (Math.floor(t * 8) % 2 ? 1 : 2) : 0;
+    theme.drawLead(g, t, permQueue.length > 0, boss);
+    const drawList = agents.filter(a => !a.hidden); if (!boss.atDesk) drawList.push({ isBoss: true, y: boss.y });
+    for (const a of drawList.sort((p, q) => p.y - q.y)) {
+      if (a.isBoss) { theme.drawLeadChar(g, boss, t); continue; }
+      const frameN = a.walking ? (Math.floor(t * 8) % 2 ? 1 : 2) : 0;
+      const jit = a.mode === 'error' ? Math.round(Math.sin(t * 30)) : 0;
+      theme.drawChar(g, { ...a, x: a.x + jit }, frameN, t);
+      if (a.carry) theme.drawCarry(g, Math.round(a.x), Math.round(a.y));
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i]; p.x += p.vx * rdt; p.y += p.vy * rdt; p.vy += 90 * rdt; p.life -= rdt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      g.fillStyle = p.col; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
+    }
+    theme.drawWeather(g, t, rdt);
+  }
 
   let last = performance.now(), panelT = 0;
   function frame(now) {
@@ -804,42 +868,26 @@
     tickCarrier(dt);
     tickBoss(dt);
 
-    hctx.setTransform(1, 0, 0, 1, 0, 0); hctx.clearRect(0, 0, hd.width, hd.height);
-    const g = theme.hdScene ? hctx : ctx;   // where the scene is drawn this frame
-    if (theme.hdScene) hctx.drawImage(staticHD, 0, 0); else ctx.drawImage(staticLayer, 0, 0);
-    hctx.setTransform(hd.width / W, 0, 0, hd.height / H, 0, 0); hctx.imageSmoothingEnabled = false;
-    theme.drawAmbient(g, t);
-    theme.drawCarrier(g, car, t);
-    boss.frame = boss.walking ? (Math.floor(t * 8) % 2 ? 1 : 2) : 0;
-    theme.drawLead(g, t, permQueue.length > 0, boss);
-    const drawList = agents.filter(a => !a.hidden); if (!boss.atDesk) drawList.push({ isBoss: true, y: boss.y });
-    for (const a of drawList.sort((p, q) => p.y - q.y)) {
-      if (a.isBoss) { theme.drawLeadChar(g, boss, t); continue; }
-      const frameN = a.walking ? (Math.floor(t * 8) % 2 ? 1 : 2) : 0;
-      const jit = a.mode === 'error' ? Math.round(Math.sin(t * 30)) : 0;
-      theme.drawChar(g, { ...a, x: a.x + jit }, frameN, t);
-      if (a.carry) theme.drawCarry(g, Math.round(a.x), Math.round(a.y));
-      a.bub.style.transform = `translate(${a.x * scale}px,${(a.y - 22) * scale}px) translate(-50%,-100%)`;
-      a.tag.style.transform = `translate(${a.x * scale}px,${(a.y + 1) * scale}px) translate(-50%,0)`;
+    if (scene) { if (!stepping) { scene.frame({ agents, boss, car, asking: permQueue.length > 0 }, now); placeSigns(); } }
+    else drawFlat(t, rdt);
+    for (const a of agents) {
+      if (a.hidden) continue;
+      const q = at(a.x, a.y, 22, a), f = at(a.x, a.y, -1, a);
+      a.bub.style.transform = `translate(${q.x}px,${q.y}px) translate(-50%,-100%)`;
+      a.tag.style.transform = `translate(${f.x}px,${f.y}px) translate(-50%,0)`;
       a.bub.classList.toggle('perm', a.mode === 'perm' && !a.approved);
       a.bub.classList.toggle('err', a.mode === 'error');
-      a.bub.style.zIndex = a.tag.style.zIndex = 100 + Math.round(a.y);
+      a.bub.style.zIndex = a.tag.style.zIndex = q.z;
     }
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i]; p.x += p.vx * rdt; p.y += p.vy * rdt; p.vy += 90 * rdt; p.life -= rdt;
-      if (p.life <= 0) { particles.splice(i, 1); continue; }
-      g.fillStyle = p.col; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
-    }
-    theme.drawWeather(g, t, rdt);
     { const seat = theme.leadSeat || bossFront(), bx = boss.atDesk ? seat.x : boss.x, by = boss.atDesk ? seat.y : boss.y;
       bossBub.style.display = performance.now() < bossSayUntil ? 'block' : 'none';
-      bossBub.style.transform = `translate(${bx * scale}px,${(by - 23) * scale}px) translate(-50%,-100%)`; }
+      const q = at(bx, by, 23, boss); bossBub.style.transform = `translate(${q.x}px,${q.y}px) translate(-50%,-100%)`; }
     panelT += rdt; if (panelT > .25) { panelT = 0; updatePanels(); sweepStale(); pickVisible(); }
     if (!stepping) requestAnimationFrame(frame);
   }
   let stepping = false;
   requestAnimationFrame(frame);
   // debug helper: fast-forward the simulation without the browser's frame timer
-  window.__ws = { agents, setTheme, car, get clock() { return clock; },
+  window.__ws = { agents, setTheme, car, get scene() { return scene; }, get clock() { return clock; },
     advance(sec) { stepping = true; let t = last; for (let i = 0; i < sec * 20; i++) { t += 50; frame(t); } stepping = false; } };
 })();
