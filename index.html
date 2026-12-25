@@ -142,6 +142,55 @@
   .wide .foe b{font-size:11px}
   .wide .foe span{display:none}
   .wide .foe .hp{height:5px;margin-top:2px}
+  /* one hero showing their skills */
+  .skillOpen,.skills button,.skills select{font-family:"Mitr",sans-serif;font-size:14px;min-height:38px;box-sizing:border-box;color:#f6ead2;background:#2a1f30;border:1px solid #7d5c43;border-radius:9px;cursor:pointer}
+  .skillOpen:hover,.skills button:hover:not(:disabled),.skills select:hover{background:#4a3550;border-color:#ffb45c}
+  .skillOpen:active,.skills button:active:not(:disabled){transform:translateY(1px)}
+  .skillOpen{position:absolute;right:10px;bottom:8px;padding:5px 14px}
+  #dungeon .orbs button{width:38px;height:38px}
+  .skills{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);box-sizing:border-box;padding:9px 12px;border:1px solid #7d5c43;border-radius:12px;background:#140d18e6;color:#f6ead2;font-family:"Mitr",sans-serif}
+  .skills[hidden],.skills .give[hidden],.skills .give [hidden],.skills .step{display:none}
+  .skills:not([hidden])~.orbs,#dungeon:has(.skills:not([hidden])) .skillOpen{display:none}
+  .stagebox:has(.skills:not([hidden]))~.emptyHint,.stagebox:has(.skills:not([hidden])) #overlay :is(.sign,.bub,.tag){visibility:hidden!important}
+  .skills .now{padding-right:132px;min-height:30px}
+  .skills .fold{position:absolute;right:50px;top:6px;padding:0 11px}
+  .skills.folded{padding:6px;background:#140d18b8}
+  .skills.folded :is(.chips,.who,.give),.skills.folded .now span{display:none}
+  .skills.folded .now{display:flex;align-items:center;gap:6px;padding-right:134px;min-height:38px}
+  .skills.folded .now b{margin:0;min-width:150px;text-align:center;white-space:nowrap}
+  .skills.folded .step{display:block;width:44px;font-size:20px;line-height:1;padding:0}
+  .skills .now b{font-size:18px;font-weight:500;color:#ffd27a;margin-right:10px}
+  .skills .now span{font-size:12.5px;color:#d8c3a0}
+  .skills .chips{display:flex;flex-wrap:wrap;gap:7px;margin:5px 0 8px}
+  .skills .chips button{padding:4px 12px}
+  .skills .chips .big{border-color:#ffb45c}
+  .skills .chips .on{background:#8a4a1e;border-color:#ffb45c}
+  .skills button[aria-pressed=true]{outline:2px solid #ffe2ad;outline-offset:1px}
+  .skills .who{display:flex;gap:5px}
+  .skills .who button{flex:1 1 auto;min-width:0;height:54px;display:flex;align-items:center;gap:4px;padding:2px 4px 2px 3px;font-size:11.5px;line-height:1.15;text-align:left}
+  .skills .who canvas{width:28px;height:44px;flex:none}.skills .who span{width:min-content}
+  .skills .give{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:8px;padding-top:8px;border-top:1px solid #7d5c4366;font-size:14px}
+  .skills .give button,.skills select{padding:4px 12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .skills .give .big{background:#a8581f;border-color:#ffb45c}
+  .skills button:disabled{opacity:.6;cursor:default}
+  .skills .shut{position:absolute;right:6px;top:6px;width:38px;padding:0;font-size:16px}
+  #dungeon{container-type:size}
+  @container (max-width:1040px){.skills .who{gap:4px}.skills .who button{font-size:10.5px;gap:2px;padding:2px 2px 2px 1px}.skills .who canvas{width:23px;height:36px}}
+  @container (max-width:860px){.skills .who button{justify-content:center}.skills .who span{display:none}}
+  @container (max-width:640px) or (max-height:560px){
+    .skills{padding:5px 7px;width:min(560px,100% - 12px);bottom:5px}
+    .skills button,.skills select{font-size:13px;min-height:34px}
+    .skills .now{display:flex;align-items:center;gap:6px;min-height:0;padding-right:42px}
+    .skills .now b{flex:1;margin:0;font-size:14px;text-align:center}
+    .skills .step{display:block;width:44px;font-size:20px;line-height:1;padding:0}
+    .skills .now span,.skills .who span,.skills .chips,.skills .give>span{display:none}
+    .skills .shut{top:5px;right:7px;width:36px}
+    .skills .fold{top:5px;right:47px;width:36px;padding:0}.skills .fold span{display:none}
+    .skills .now,.skills.folded .now{padding-right:82px}.skills.folded{width:auto;padding:5px 7px}.skills.folded .now{min-height:34px}
+    .skills .who{gap:4px;margin-top:5px}.skills .who button{flex-basis:0;height:40px;justify-content:center;padding:1px}.skills .who canvas{width:23px;height:36px}
+    .skills .give{flex-wrap:nowrap;gap:4px;margin-top:5px;padding-top:0;border:0}.skills .give button,.skills select{min-width:0;padding:2px 8px;flex:0 1 auto}
+    #dungeon .orbs button{width:30px;height:30px}
+  }
   .bub{position:absolute;left:0;top:0;background:#fffaf0;color:#2b1d14;border-radius:8px;padding:3px 7px 4px;font-family:"Mitr";font-size:11px;
     white-space:nowrap;box-shadow:0 3px 0 #0004;border:2px solid #2b1d14;display:none;max-width:200px;overflow:hidden;text-overflow:ellipsis}
   .bub .ic{margin-right:3px}
@@ -233,6 +282,7 @@
   body.compact .pill{padding:6px 8px;font-size:16px}
   body.compact .pill .e{font-size:17px}
   body.compact .ctrl label span{display:none}
+  .card.pick{cursor:pointer}.card.pick:hover{border-color:var(--accent)}.card.pick:hover .nm::after{content:" ✨"}
   body.compact .card{width:172px}
   .compactBar #modeSeg{flex-wrap:nowrap}
   .compactBar #modeSeg button{white-space:nowrap}

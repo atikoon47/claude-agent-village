@@ -40,11 +40,30 @@
   const faces = { intake: [-2.3, -4.8], wrap: [-3.1, 3.9], deliver: [3.45, -3.7], permission: [-2, -3.3], idle: [.6, 1.1] };
   const DOORSTEP = { read: px(-4.9, .1), bash: px(6.1, 0), edit: px(-1.2, -9.2), web: px(3.8, -9.1), stairs: px(1.3, -10.3) };
 
+  // Which hero an agent is: chosen for this one session, else for its project, else the one that comes with its name.
+  // Kept in this browser only. It changes nothing but the looks.
+  const picks = new Map((() => { try { return JSON.parse(localStorage.getItem('av-heroes')) || []; } catch { return []; } })());
+  const keyOf = { session: a => 's:' + (a.sid || a.name), project: a => a.project ? 'p:' + a.project : '' };
+  const heroes = {
+    picked(a) { a = a.parent || a; const i = picks.get(keyOf.session(a)) ?? picks.get(keyOf.project(a)); return i >= 0 && i < THEMES.dungeon.crew.length ? i : null; },
+    of(a) { return heroes.picked(a) ?? (a.parent || a).crewIdx % 7; },
+    all: a => a.project && picks.get(keyOf.project(a)) === heroes.of(a),   // is it what the whole project uses
+    own: a => picks.has(keyOf.session(a)),
+    // i: which hero, or null to take back the last choice (the session's own, else the project's); scope: 'session' or 'project'
+    set(a, i, scope) {
+      const s = keyOf.session(a), p = keyOf.project(a); own = picks.delete(s); if (scope === 'project' || i == null && !own) picks.delete(p);
+      if (i != null) picks.set(scope === 'project' && p ? p : s, i);
+      while (picks.size > 100) picks.delete(picks.keys().next().value);
+      try { localStorage.setItem('av-heroes', JSON.stringify([...picks])); } catch { }
+      dispatchEvent(new Event('av:cards'));
+    },
+  };
+
   let scene = null, state = 'off';
   function enter() {
     if (state !== 'off') return;
     state = 'loading';
-    import('./dungeon-3d.js').then(m => { scene = m.createDungeon({ K, un, zone, faces }); })
+    import('./dungeon-3d.js').then(m => { scene = m.createDungeon({ K, un, zone, faces, crew: THEMES.dungeon.crew, heroes }); })
       .catch(err => { console.error('3D ใช้ไม่ได้ แสดงแผนผังแทน:', err); })
       .finally(() => { state = 'done'; dispatchEvent(new Event('av:sprites')); });
   }
@@ -61,7 +80,7 @@
     ui: { bg: '#0b0912', bg2: '#33233f', panel: '#271d30', edge: '#110b17', line: '#7d5c43', accent: '#ffb45c', text: '#fbf1dd', sub: '#cdb79a', chip: '#19121f' },
     unitIcon: '🧰',
     toolIcons: { read: '📖', edit: '🔨', bash: '🐉', web: '🌀' },
-    crew: ['Knight', 'Mage', 'Archer', 'Shadow Walker', 'Stargazer', 'Clock Keeper', 'Paladin'],
+    crew: ['Knight', 'Mage', 'Archer', 'Shadow Walker', 'Stargazer', 'Clock Keeper', 'Storm God', 'Sakura Samurai', 'Sea Lord', 'Rift Breaker', 'Royal Gambler', 'Ink Painter'],
     lead: { name: 'Guild Master', title: 'หัวหน้ากิลด์' },
     mission: { title: 'ส่งหีบสมบัติ 20 ใบเข้าคลังกิลด์', goal: 20, timeText: '⏱ วงเวทส่งของทุก 5 หีบ' },
     words: {
@@ -78,6 +97,9 @@
     linger: 2.4,   // demo tools take longer here, so a fight has time to be one
     // a tool that has ended waits for its last blow to land (the scene never holds anyone who has more work queued)
     hold: a => !!scene && scene.hold(a),
+    cardHint: 'คลิกเพื่อดูสกิลหรือเปลี่ยนฮีโร่',
+    onCard: a => { if (scene) scene.showSkills(heroes.of(a), a.parent || a); },   // a click on someone or their card: see what they can do, or make them someone else
+    crewOf: heroes.of,
     // in front of the desk: requests on one side, finished work on the other
     queueAt(i, kind) { return px(...(kind === 'perm' ? [[-2.5, -1.3], [-3.3, -1.1], [-2.7, -.4], [-3.5, -.1]] : [[-1.4, -1.3], [-.5, -1.7], [-.7, -.9], [.1, -1.3]])[i % 4]); },
     // the master watches from the doorstep; in the hall, a step to the side
@@ -104,7 +126,7 @@
     drawLead(c, t, busy, L) { if (L.atDesk) flat.drawLeadChar(c, { ...places.permission }); },
     drawLeadChar: (c, L) => flat.drawLeadChar(c, L),
     portraitScale: 6,
-    drawPortrait(c, a) { const p = scene && scene.portrait(a.crewIdx); if (p) c.drawImage(p, 0, 0, 16, 25); else flat.drawPortrait(c, a); },
+    drawPortrait(c, a) { const p = scene && scene.portrait(a); if (p) c.drawImage(p, 0, 0, 16, 25); else flat.drawPortrait(c, a); },
     drawLeadPortrait(c) { const p = scene && scene.portrait(-1); if (p) c.drawImage(p, 0, 0, 16, 25); else flat.drawLeadPortrait(c); },
   });
 })();

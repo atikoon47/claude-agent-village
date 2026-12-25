@@ -682,12 +682,13 @@
     for (const a of agents.filter(a => !a.isSub)) {
       const c = document.createElement('div'); c.className = 'card'; c.style.setProperty('--c', a.color);
       c.appendChild(portrait(g => (theme.drawPortrait || theme.drawChar).call(theme, g, { ...a, x: 8, y: 23, flip: false, mode: 'idle', walking: false, carry: false }, 0, 0)));
-      c.insertAdjacentHTML('beforeend', `<div class="cb"><div class="nm">${a.name}</div><div class="rl">${a.project ? '📁 ' + a.project : theme.crew[a.crewIdx]}</div><div class="st"><i></i><span></span></div><div class="ctx" title="context"><b></b></div><div class="subs"></div></div>`);
-      c.onclick = () => approve(a, true);
+      c.insertAdjacentHTML('beforeend', `<div class="cb"><div class="nm">${a.name}</div><div class="rl">${a.project ? '📁 ' + a.project : theme.crew[theme.crewOf ? theme.crewOf(a) : a.crewIdx]}</div><div class="st"><i></i><span></span></div><div class="ctx" title="context"><b></b></div><div class="subs"></div></div>`);
+      c.onclick = () => poke(a); if (theme.onCard) { c.classList.add('pick'); c.title = theme.cardHint || ''; }
       a.card = c; c.classList.toggle('offstage', !!a.hidden); bar.appendChild(c);
     }
     $('#leadCard')?.remove(); lead.id = 'leadCard';
   }
+  addEventListener('av:cards', renderCards);   // a theme changed how someone looks
   // Tab title + favicon carry the "waiting for you" state, so it is visible from the taskbar while you work in Claude.
   let favChar = '', lastTitle = '';
   function setFavicon(ch) {
@@ -814,11 +815,13 @@
   compactQ.addEventListener('change', applyCompact); applyCompact();
   $('#addAgent').onclick = addAgent;
   document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+  // a click on someone, or on their card: answer what they ask, else whatever the theme does with it
+  function poke(a) { if (theme.onCard && a.mode !== 'perm') theme.onCard(a); else approve(a, true); }
   function tap(e) {
     const r = stageBox.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    let best = null, bd = 12 * scale;
+    let best = null, bd = Math.max(12 * scale, theme.onCard ? 44 : 0);
     for (const a of agents) { if (a.hidden) continue; const q = at(a.x, a.y, 6, a), d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = a; } }
-    if (best) approve(best, true);
+    if (best) poke(best);
   }
   cv.addEventListener('click', tap);
 
