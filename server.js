@@ -5,7 +5,7 @@
 //  - GET  /stream : pushes those events to the page (Server-Sent Events)
 // It never calls Claude or any outside service.
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
-const portCfg = require('./port'), ROOT = __dirname, PORT = portCfg.getPort();
+const portCfg = require('./port'), ROOT = __dirname, PORT = portCfg.getPort(), OPEN = process.argv.includes('--open');
 // The hook scripts run inside Claude Code, so they never see this server's PORT env var: they use config.json or 5179.
 const HOOK_PORT = (() => { try { const n = +JSON.parse(fs.readFileSync(portCfg.CONFIG, 'utf8')).port; return portCfg.valid(n) ? n : portCfg.DEFAULT; } catch { return portCfg.DEFAULT; } })();
 // Safety: only answer requests addressed to this machine by name (blocks DNS-rebinding pages from reading /stream).
@@ -132,8 +132,13 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
     res.end(data);
   });
+}).on('error', err => {
+  // start.bat run twice: the first one is still serving, so just show the page again
+  if (err.code === 'EADDRINUSE' && OPEN) require('./open').openViewer(`http://localhost:${PORT}`);
+  throw err;
 }).listen(PORT, '127.0.0.1', () => {
   console.log(`Agent Village → http://localhost:${PORT}`);
+  if (OPEN) require('./open').openViewer(`http://localhost:${PORT}`);
   if (!portCfg.getToken()) console.warn('Note: the hooks have no token yet, so any program on this machine could send events. Run  node install.js  once to add one.');
   if (HOOK_PORT !== PORT) console.warn(`Warning: the Claude Code hooks send events to port ${HOOK_PORT}, but this server is on ${PORT}, so nothing will show up.
 ` +
