@@ -116,9 +116,9 @@
   #overlay[data-signs~=row] .sign{gap:4px;padding:1px 8px 1px 4px}
   #overlay[data-signs~=row] .sign>span+span{display:flex;align-items:baseline;gap:5px}
   /* the 3D scene: canvas, planet names, and a dot per planet to turn the camera to it */
-  #station,#explorer{position:absolute;inset:0;overflow:hidden}
-  #station canvas,#explorer canvas{display:block;cursor:grab;touch-action:none}
-  #station canvas:active,#explorer canvas:active{cursor:grabbing}
+  #station,#explorer,#dungeon{position:absolute;inset:0;overflow:hidden}
+  #station canvas,#explorer canvas,#dungeon canvas{display:block;cursor:grab;touch-action:none}
+  #station canvas:active,#explorer canvas:active,#dungeon canvas:active{cursor:grabbing}
   .planet{position:absolute;left:0;top:0;font-family:"Mitr",sans-serif;font-size:14px;color:#ffe6bd;text-shadow:0 1px 5px #000,0 0 2px #000;white-space:nowrap;pointer-events:none}
   .planets{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;padding:2px 6px;border-radius:999px;background:rgba(12,18,44,.7)}
   .planets button{display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;background:none;cursor:pointer}
@@ -127,6 +127,21 @@
   /* the ring round a planet's dot shows how far it has grown */
   .orbs button{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#0c122c 59%,#0000 61%),conic-gradient(var(--d) var(--g,0%),#ffffff2e 0)}
   .orbs{gap:4px;padding:4px 7px}
+  .orbs button[aria-pressed=true]{outline:2px solid #ffe2ad;outline-offset:1px}
+  /* the dungeon: a monster's name, what it is up against, and how much of it is left */
+  .foe{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .2s;font-family:"Mitr",sans-serif;color:#f6ead2;will-change:transform}
+  .foe i{display:block;width:210px;font-style:normal;transform:translate(-50%,-100%);background:#120b12e0;border:1px solid #c9964a88;border-radius:7px;padding:5px 9px 7px}
+  .foe b{display:block;font-size:13px;font-weight:500}
+  .foe span{display:block;font-size:11px;color:#d8b98a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.4em}
+  .foe .hp{height:7px;margin-top:3px;background:#2b1319;border-radius:3px;overflow:hidden;position:relative}
+  .foe .hp u{position:absolute;inset:0;transform-origin:0 0;background:#ffdf9a}
+  .foe .hp u+u{background:linear-gradient(#ff7a4a,#c8232c)}
+  .foe.err i{border-color:#ff5a4a;background:#3a0d12ee}
+  .foe.ok i{border-color:#8fe07a}
+  .wide .foe i{width:112px;padding:2px 7px 5px}
+  .wide .foe b{font-size:11px}
+  .wide .foe span{display:none}
+  .wide .foe .hp{height:5px;margin-top:2px}
   .bub{position:absolute;left:0;top:0;background:#fffaf0;color:#2b1d14;border-radius:8px;padding:3px 7px 4px;font-family:"Mitr";font-size:11px;
     white-space:nowrap;box-shadow:0 3px 0 #0004;border:2px solid #2b1d14;display:none;max-width:200px;overflow:hidden;text-overflow:ellipsis}
   .bub .ic{margin-right:3px}
@@ -163,7 +178,7 @@
   .li.reply .q{color:#bfe8ff}
   .li.tools>div{font-size:11px;color:var(--sub)}
   .li.tools .q{color:var(--text)}
-  .hideText .q,.hideText .bub .tx,.hideText .card .st span,.hideText .card .subs{filter:blur(5px);user-select:none}
+  .hideText .q,.hideText .bub .tx,.hideText .card .st span,.hideText .card .subs,.hideText .foe span{filter:blur(5px);user-select:none}
   .li.good>div{color:#a9ecb1}.li.warn>div{color:#ffe08a}.li.bad>div{color:#ffaaa0}
   @keyframes fadein{from{opacity:0;transform:translateY(-4px)}}
   .minip{padding-bottom:8px}
@@ -294,6 +309,7 @@
 <script src="themes/floating-market.js"></script>
 <script src="themes/space.js"></script>
 <script src="themes/explore.js"></script>
+<script src="themes/dungeon.js"></script>
 <script src="themes/floating-market-sprite.js"></script>
 <script src="themes/christmas-sprite.js"></script>
 <script src="themes/kitchen-sprite.js"></script>
