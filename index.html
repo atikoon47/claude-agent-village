@@ -109,19 +109,24 @@
   #overlay[data-signs=big] .sign small{font-size:calc(var(--px)*3.4px);color:#f2d9a8}
   #overlay[data-signs=big] .sign.small .si{width:calc(var(--px)*6px);height:calc(var(--px)*6px);font-size:calc(var(--px)*4.2px)}
   #overlay[data-signs=big] .sign.small b{font-size:calc(var(--px)*4.4px)}
-  #overlay[data-signs=space] .sign{gap:6px;padding:3px 9px 3px 4px;background:rgba(12,18,44,.82);border:1px solid #6f86d6;box-shadow:0 2px 8px #0008;color:#fff;transform:translate(-50%,-100%)}
-  #overlay[data-signs=space] .sign .si{font-size:15px}
-  #overlay[data-signs=space] .sign b{font-family:"Mitr",sans-serif;font-size:13px;font-weight:500;line-height:1.25}
-  #overlay[data-signs=space] .sign small{font-size:10.5px;color:#b9c7ff}
+  #overlay[data-signs~=space] .sign{gap:6px;padding:3px 9px 3px 4px;background:rgba(12,18,44,.82);border:1px solid #6f86d6;box-shadow:0 2px 8px #0008;color:#fff;transform:translate(-50%,-100%)}
+  #overlay[data-signs~=space] .sign .si{font-size:15px}
+  #overlay[data-signs~=space] .sign b{font-family:"Mitr",sans-serif;font-size:13px;font-weight:500;line-height:1.25}
+  #overlay[data-signs~=space] .sign small{font-size:10.5px;color:#b9c7ff}
+  #overlay[data-signs~=row] .sign{gap:4px;padding:1px 8px 1px 4px}
+  #overlay[data-signs~=row] .sign>span+span{display:flex;align-items:baseline;gap:5px}
   /* the 3D scene: canvas, planet names, and a dot per planet to turn the camera to it */
-  #station{position:absolute;inset:0;overflow:hidden}
-  #station canvas{display:block;cursor:grab;touch-action:none}
-  #station canvas:active{cursor:grabbing}
+  #station,#explorer{position:absolute;inset:0;overflow:hidden}
+  #station canvas,#explorer canvas{display:block;cursor:grab;touch-action:none}
+  #station canvas:active,#explorer canvas:active{cursor:grabbing}
   .planet{position:absolute;left:0;top:0;font-family:"Mitr",sans-serif;font-size:14px;color:#ffe6bd;text-shadow:0 1px 5px #000,0 0 2px #000;white-space:nowrap;pointer-events:none}
   .planets{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;padding:2px 6px;border-radius:999px;background:rgba(12,18,44,.7)}
   .planets button{display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;background:none;cursor:pointer}
   .planets button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--d);box-shadow:inset -3px -2px 3px #0006;transition:transform .15s}
   .planets button:hover::before{transform:scale(1.45)}
+  /* the ring round a planet's dot shows how far it has grown */
+  .orbs button{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#0c122c 59%,#0000 61%),conic-gradient(var(--d) var(--g,0%),#ffffff2e 0)}
+  .orbs{gap:4px;padding:4px 7px}
   .bub{position:absolute;left:0;top:0;background:#fffaf0;color:#2b1d14;border-radius:8px;padding:3px 7px 4px;font-family:"Mitr";font-size:11px;
     white-space:nowrap;box-shadow:0 3px 0 #0004;border:2px solid #2b1d14;display:none;max-width:200px;overflow:hidden;text-overflow:ellipsis}
   .bub .ic{margin-right:3px}
@@ -288,6 +293,7 @@
 <script src="themes/kitchen.js"></script>
 <script src="themes/floating-market.js"></script>
 <script src="themes/space.js"></script>
+<script src="themes/explore.js"></script>
 <script src="themes/floating-market-sprite.js"></script>
 <script src="themes/christmas-sprite.js"></script>
 <script src="themes/kitchen-sprite.js"></script>

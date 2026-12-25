@@ -548,7 +548,7 @@
   }
   // one step of length v towards the target: straight there, or by the theme's own paths (theme.steer gives the next point)
   function walkTo(o, to, v) {
-    if (theme.steer) { to = theme.steer(o, to); v *= theme.pace || 1; }
+    if (theme.steer) { to = theme.steer(o, to); v *= (typeof theme.pace === 'function' ? theme.pace(o) : theme.pace) || 1; }
     const dx = to.x - o.x, dy = to.y - o.y, d = Math.hypot(dx, dy); if (!d) return;
     const k = Math.min(1, v / d); o.x += dx * k; o.y += dy * k; if (Math.abs(dx) > .3) o.flip = dx < 0;
   }
