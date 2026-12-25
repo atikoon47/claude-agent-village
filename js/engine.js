@@ -313,8 +313,8 @@
       }
       case 'PostToolUse': case 'PostToolUseFailure': {
         const it = e.tuid && a.tools.get(e.tuid);
-        if (it) { it.done = true; a.tools.delete(e.tuid); }
-        else { const x = a.inbox.find(x => x.kind === 'tool' && !x.done) || (a.cur && a.cur.item); if (x) x.done = true; }
+        if (it) { it.failed = !!e.failed; it.done = true; a.tools.delete(e.tuid); }
+        else { const x = a.inbox.find(x => x.kind === 'tool' && !x.done) || (a.cur && a.cur.item); if (x) { x.failed = !!e.failed; x.done = true; } }
         if (e.failed) a.inbox.push({ kind: 'error' });
         break;
       }
@@ -458,18 +458,18 @@
       }
       const n = Math.floor(rnd(3, 6));
       for (let i = 0; i < n; i++) {
-        const t = pickTool();
+        const t = pickTool(), bad = Math.random() < .13, k = theme.linger || 1;   // bad: this one will fail
         if ((t.k === 'bash' || t.k === 'web') && Math.random() < .45) {
           const d = pick(DANGER);
           yield { type: 'perm', text: d };
           yield go(t.k);
-          yield { type: 'work', dur: rnd(2, 3.5), tool: t.k, text: d };
+          yield { type: 'work', dur: rnd(2, 3.5) * k, tool: t.k, text: d, bad };
         } else {
           yield go(t.k);
-          yield { type: 'work', dur: rnd(1.8, 3.8), tool: t.k, text: pick(t.acts) };
+          yield { type: 'work', dur: rnd(1.8, 3.8) * k, tool: t.k, text: pick(t.acts), bad };
         }
         a.ctx = Math.min(1, a.ctx + rnd(.1, .2));
-        if (Math.random() < .13) yield { type: 'error' };
+        if (bad) yield { type: 'error' };
         if (a.ctx > .85) yield { type: 'compact' };
       }
       while (a.kids > 0) yield { type: 'idle', dur: .4, icon: '⏳', text: 'รอผู้ช่วย' };
@@ -552,6 +552,8 @@
     const dx = to.x - o.x, dy = to.y - o.y, d = Math.hypot(dx, dy); if (!d) return;
     const k = Math.min(1, v / d); o.x += dx * k; o.y += dy * k; if (Math.abs(dx) > .3) o.flip = dx < 0;
   }
+  // a theme may keep someone a moment longer, to let what it shows for this action finish (theme.hold)
+  const held = a => !stepping && !!theme.hold && theme.hold(a);
   function step(a, dt) {
     const c = a.cur; a.t += dt;
     const moving = c.type === 'walk' || c.type === 'perm' || c.type === 'follow' || c.type === 'inspect';
@@ -567,10 +569,10 @@
         const b = a.bub.querySelector('.bar b');
         b.style.width = c.item.done || a.leaving ? '100%' : ((a.t * 70) % 100) + '%';
         if (a.permReq) return true;
-        return (c.item.done || a.leaving) && a.t >= (a.inbox.length > 2 ? .25 : .7); // leaving: its PostToolUse will never come
+        return (c.item.done || a.leaving) && a.t >= (a.inbox.length > 2 ? .25 : .7) && !held(a); // leaving: its PostToolUse will never come
       }
-      case 'work': a.bub.querySelector('.bar b').style.width = Math.min(100, a.t / c.dur * 100) + '%'; return a.t >= c.dur;
-      case 'error': return a.t >= 1.8;
+      case 'work': a.bub.querySelector('.bar b').style.width = Math.min(100, a.t / c.dur * 100) + '%'; return a.t >= c.dur && !held(a);
+      case 'error': return a.t >= 1.8 && !held(a);
       case 'compact': a.bub.querySelector('.bar b').style.width = Math.min(100, a.t / 1.4 * 100) + '%';
         if (a.t >= 1.4) { a.ctx = .3; puff(a.x, a.y, '✨', 14); return true; } return false;
       case 'perm':

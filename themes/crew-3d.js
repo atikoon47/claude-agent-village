@@ -70,15 +70,21 @@ export function pacer(r) {
   };
 }
 
+// a small picture of one figure on nothing, lit from the front
+export function snapshot(r, environment, figure, pc) {
+  const w = 96, h = 150, rt = new T.WebGLRenderTarget(w, h, { type: T.UnsignedByteType, samples: 4 }), sc = new T.Scene(), key = new T.DirectionalLight('#fff0d8', 3);
+  key.position.set(-2, 3, 4); sc.add(figure, key, new T.HemisphereLight('#a9bcff', '#6a4f7a', 1.2)); sc.environment = environment; sc.environmentIntensity = .5;
+  const alpha = r.getClearAlpha(); r.setClearAlpha(0); r.setRenderTarget(rt); r.clear(); r.render(sc, pc); const px = new Uint8Array(w * h * 4); r.readRenderTargetPixels(rt, 0, 0, w, h, px); r.setRenderTarget(null); r.setClearAlpha(alpha); rt.dispose();
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), im = g.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, j = ((h - 1 - y) * w + x) * 4, a = px[j + 3] / 255; for (let c = 0; c < 3; c++) im.data[i + c] = a ? 255 * Math.pow(Math.min(1, px[j + c] / 255 / a), 1 / 2.2) : 0; im.data[i + 3] = px[j + 3]; }
+  g.putImageData(im, 0, 0); return cv;
+}
+
 // a head-and-shoulders picture for the cards
 const shots = new Map();
 export function portrait(r, environment, color, lead) {
   const id = color + (lead ? '*' : ''); if (shots.has(id)) return shots.get(id);
-  const w = 96, h = 150, rt = new T.WebGLRenderTarget(w, h, { type: T.UnsignedByteType, samples: 4 }), sc = new T.Scene(), o = astro(color, lead); o.shade.visible = false; o.g.rotation.y = .35; pose(o, 'rest', 0, 0);
-  const key = new T.DirectionalLight('#fff0d8', 3); key.position.set(-2, 3, 4); sc.add(o.g, key, new T.HemisphereLight('#a9bcff', '#6a4f7a', 1.2)); sc.environment = environment; sc.environmentIntensity = .5;
-  const pc = new T.PerspectiveCamera(22, w / h, .1, 20); pc.position.set(0, 1.05, 5.4); pc.lookAt(0, .86, 0);
-  const alpha = r.getClearAlpha(); r.setClearAlpha(0); r.setRenderTarget(rt); r.clear(); r.render(sc, pc); const px = new Uint8Array(w * h * 4); r.readRenderTargetPixels(rt, 0, 0, w, h, px); r.setRenderTarget(null); r.setClearAlpha(alpha); rt.dispose();
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), im = g.createImageData(w, h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, j = ((h - 1 - y) * w + x) * 4, a = px[j + 3] / 255; for (let c = 0; c < 3; c++) im.data[i + c] = a ? 255 * Math.pow(Math.min(1, px[j + c] / 255 / a), 1 / 2.2) : 0; im.data[i + 3] = px[j + 3]; }
-  g.putImageData(im, 0, 0); shots.set(id, cv); return cv;
+  const o = astro(color, lead); o.shade.visible = false; o.g.rotation.y = .35; pose(o, 'rest', 0, 0);
+  const pc = new T.PerspectiveCamera(22, 96 / 150, .1, 20); pc.position.set(0, 1.05, 5.4); pc.lookAt(0, .86, 0);
+  const cv = snapshot(r, environment, o.g, pc); shots.set(id, cv); return cv;
 }

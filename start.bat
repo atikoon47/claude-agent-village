@@ -11,8 +11,7 @@ rem Port: PORT env var, else ~/.claude/agent-village/config.json (set with: node
 for /f %%p in ('node port.js') do set AV_PORT=%%p
 echo Starting Agent Village at http://localhost:%AV_PORT%
 echo Keep this window open while you use it. Close it to stop.
-start "" http://localhost:%AV_PORT%
-node server.js
+node server.js --open
 echo.
 echo Server stopped. If it says the port is in use (EADDRINUSE), Agent Village or another program
 echo is already using port %AV_PORT%. Pick another one with:  node install.js --port 15179
