@@ -80,7 +80,7 @@
     ui: { bg: '#0b0912', bg2: '#33233f', panel: '#271d30', edge: '#110b17', line: '#7d5c43', accent: '#ffb45c', text: '#fbf1dd', sub: '#cdb79a', chip: '#19121f' },
     unitIcon: '🧰',
     toolIcons: { read: '📖', edit: '🔨', bash: '🐉', web: '🌀' },
-    crew: ['Knight', 'Mage', 'Archer', 'Shadow Walker', 'Stargazer', 'Clock Keeper', 'Storm God', 'Sakura Samurai', 'Sea Lord', 'Rift Breaker', 'Royal Gambler', 'Ink Painter'],
+    crew: ['Lionheart Knight', 'Frostfire Mage', 'Elven Archer', 'Shadow Walker', 'Stargazer', 'Chrono Lord', 'Storm God', 'Sakura Samurai', 'Sea Lord', 'Rift Breaker', 'Royal Gambler', 'Ink Painter', 'Sword Sovereign', 'Umbral Gentleman'],
     lead: { name: 'Guild Master', title: 'หัวหน้ากิลด์' },
     mission: { title: 'ส่งหีบสมบัติ 20 ใบเข้าคลังกิลด์', goal: 20, timeText: '⏱ วงเวทส่งของทุก 5 หีบ' },
     words: {
@@ -111,7 +111,7 @@
     // h: height above the floor there; the two rooms in front carry theirs on the rock below
     signs: [
       [-9.6, 5.3, -1.3, 'ห้องสมุดผีสิง', 'Read · Grep', '📖'], [12, 5.3, -1.3, 'รังมังกร', 'Bash · Test', '🐉'], [.5, 5.3, -1.3, 'โถงกิลด์', 'Permission', '⚔️'],
-      [-6.4, -16, 5.1, 'โรงตีเหล็ก', 'Edit · Write', '🔨'], [8.6, -16, 5.1, 'ถ้ำประตูมิติ', 'Web search', '🌀'],
+      [-3.2, -16, 5.1, 'โรงตีเหล็ก', 'Edit · Write', '🔨'], [5.0, -16, 5.1, 'ถ้ำประตูมิติ', 'Web search', '🌀'],
     ].map(([X, Z, h, text, sub, icon]) => ({ ...px(X, Z), h: h * K, text, sub, icon })),
 
     // the floor plan: the minimap, and the whole scene when there is no 3D

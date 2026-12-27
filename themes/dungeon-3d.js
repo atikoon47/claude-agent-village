@@ -16,15 +16,17 @@ import { snapshot } from './crew-3d.js';
 import { SKILLS } from './dungeon/skills.js';
 
 // one look per crew member (engine.js CREW, same order), then the ones who only come when they are picked
-const LOOK = [['knight', '#e8453c'], ['mage', '#5a6cf0'], ['archer', '#8a5b3a'], ['dark', '#5a41ad'], ['star', '#3a4bb0'], ['time', '#1f9c90'], ['storm', '#ffc22e'], ['sakura', '#e2568a'], ['sea', '#1f7fc4'], ['rift', '#7fd9b8'], ['card', '#cf2233'], ['ink', '#5d6470']], MASTER = ['master', '#2f8f6a'];
+const LOOK = [['lion', '#d83a34'], ['magus', '#5a6cf0'], ['elf', '#2f9a68'], ['dark', '#5a41ad'], ['star', '#3a4bb0'], ['chrono', '#1f9c90'], ['storm', '#ffc22e'], ['sakura', '#e2568a'], ['sea', '#1f7fc4'], ['rift', '#7fd9b8'], ['card', '#cf2233'], ['ink', '#5d6470'], ['sword', '#b98a34'], ['umbra', '#8e2a3a']], MASTER = ['master', '#2f8f6a'];
 const FINISH = 4.5;   // a tool that ran this many seconds gets a finishing blow
-const TALL = { bash: 6.4, read: 5, edit: 4.7, web: 4.6 };
+const TALL = { bash: 6.4, read: 5.9, edit: 5.6, web: 5.6 };
 
 export function createDungeon({ K, un, zone, faces, crew: titles, heroes }) {
   const calmly = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const r = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   r.setPixelRatio(Math.min(devicePixelRatio, 1.5)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
   const S = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .5, 200), ctl = new OrbitControls(cam, r.domElement);
+  // most of what hangs in the scene is a hidden set piece waiting for its move: what is hidden needs no place in the world yet
+  S.updateMatrixWorld = f => { for (const c of S.children) if (c.visible) c.updateMatrixWorld(f); };
   Object.assign(ctl, { enableDamping: true, minDistance: 6, maxDistance: 60, maxPolarAngle: 1.45, minAzimuthAngle: -1.1, maxAzimuthAngle: 1.1 });
   // what belongs to whom, for the one finisher that takes the room away: things[key] is all a room's fight has put on the stage
   const things = {}, made = f => { const n = S.children.length, o = f(); return [o, S.children.slice(n)]; }, Wd = world(S, r), lights = S.children.filter(o => o.isLight), [fx, common] = made(() => makeFx(S, cam)), arenas = Object.values(ROOMS).map(q => { const [a, l] = made(() => makeArena(S, fx, Wd, q)); things[a.key] = new Set(l); return a; }), A = Object.fromEntries(arenas.map(a => [a.key, a])), keys = ['read', 'edit', 'bash', 'web'];
@@ -33,10 +35,13 @@ export function createDungeon({ K, un, zone, faces, crew: titles, heroes }) {
   /* ---------------- people ---------------- */
   // figures are kept and used again: a new session gets one that somebody left behind, if there is one in that look
   const crew = new Map(), spare = new Map();
+  // someone with a second shape has shaders nobody has seen yet: ask the card for them now, not when the shape comes out
+  const ready = o => { r.setRenderTarget(post.main); r.compile(o, cam, S); r.setRenderTarget(null); };
   function figure([kind, color], small) {
     const id = kind + color + (small ? '-' : ''), box = spare.get(id)?.pop(); if (box) { box.box.visible = true; S.add(box.box); return box; }
     const g = new T.Group(), h = makeHero(g, kind, color), chest = Wd.chest(); S.add(g); if (small) h.g.scale.setScalar(.76);
     chest.hold(h.over); chest.g.visible = false;
+    ready(g);
     return { id, box: g, h, chest };
   }
   // the hero's own colours if it is the one that came with the agent's name, else the agent's colour, so two alike can be told apart
@@ -208,7 +213,7 @@ export function createDungeon({ K, un, zone, faces, crew: titles, heroes }) {
   const make = (tag, cls, to, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; if (to) to.append(e); return e; };
   const opener = make('button', 'skillOpen', el, '✨ ดูสกิล'), panel = make('div', 'skills', el); opener.onclick = () => showSkills(0); panel.hidden = true;
   const title = make('div', 'now', panel), nameE = make('b', '', title), whatE = make('span', '', title), chips = make('div', 'chips', panel), whoE = make('div', 'who', panel);
-  const heads = LOOK.map((l, i) => { const e = make('button', '', whoE), c = make('canvas', '', e); c.width = 96; c.height = 150; make('span', '', e, titles[i]); e.onclick = () => showSkills(i); return { e, c }; });
+  const heads = LOOK.map((l, i) => { const e = make('button', '', whoE), c = make('canvas', '', e); c.width = 96; c.height = 150; make('span', '', e, titles[i]); e.title = titles[i]; e.onclick = () => showSkills(i); return { e, c }; });
   // give this hero to one of the agents
   const giveE = make('div', 'give', panel); make('span', '', giveE, 'ให้'); const toE = make('select', '', giveE); toE.setAttribute('aria-label', 'เลือก agent'); toE.onchange = () => { chosen = +toE.value; offer(); };
   const forAll = make('button', 'big', giveE), forOne = make('button', '', giveE), undo = make('button', '', giveE, '↺ คืนตัวเดิม'); let chosen = 0, offered = '';
@@ -269,13 +274,15 @@ export function createDungeon({ K, un, zone, faces, crew: titles, heroes }) {
   function toScreen(p) { pv.copy(p).project(cam); return [(pv.x * .5 + .5) * W, (.5 - pv.y * .5) * H]; }
   function labels(at, wide) {
     el.classList.toggle('wide', wide);
+    // the tag steps aside for finishers that stand right where it is: the sword sovereign's two, the judge's hall
     for (const { a, d, b, s, u } of foes) {
-      const on = (a.state === 'waking' || a.state === 'fight' || a.state === 'dying') && (wide || a.key === at) && !show; d.style.opacity = on ? 1 : 0; if (!on) continue;
-      const [x, y] = toScreen(p1.copy(a.room.at).add(p2.set(a.key === 'bash' ? -1.4 : 0, TALL[a.key], 0))); d.style.transform = `translate(${x.toFixed(1)}px,${Math.max(wide ? 40 : 60, y).toFixed(1)}px)`;
+      const on = (a.state === 'waking' || a.state === 'fight' || a.state === 'dying') && (wide || a.key === at) && !show && !a.jobs.some(j => /^(p[56]|u5)/.test(j.h.lent)); d.style.opacity = on ? 1 : 0; if (!on) continue;
+      const [x, y] = toScreen(p1.copy(a.room.at).add(p2.set(a.key === 'bash' ? -1.4 : a.key === 'edit' ? (wide ? -1.9 : -.6) : a.key === 'web' ? .6 : 0, TALL[a.key], 0))); d.style.transform = `translate(${x.toFixed(1)}px,${Math.max(wide ? 40 : 60, y).toFixed(1)}px)`;
       d.className = 'foe ' + a.tone; if (b.textContent !== a.boss) b.textContent = a.boss; if (s.textContent !== a.note) s.textContent = a.note; u[0].style.transform = `scaleX(${a.hpS})`; u[1].style.transform = `scaleX(${a.hp})`;
     }
     for (const s of spots) if (A[s.k]) s.e.style.setProperty('--g', A[s.k].state === 'fight' ? Math.round(A[s.k].hp * 100) + '%' : '0%');
   }
+  const away = []; let indoors = false;   // in the judge's hall: no signs of other rooms there
   function draw() {
     const at = seen(), wide = !A[at]; let still = null, s = 0, flash = 0, dim = 0, hush = 0, grey = 0;
     for (const a of arenas) { const mine = a.key === at, k = mine ? 1 : wide ? .22 : .05; s = Math.max(s, a.shake * k); if (mine) { flash = Math.max(flash, a.flash); dim = Math.max(dim, a.dim * .8); hush = Math.max(hush, a.hush); } if ((wide || mine) && a.grey > grey) { grey = a.grey; still = a; } }
@@ -293,7 +300,9 @@ export function createDungeon({ K, un, zone, faces, crew: titles, heroes }) {
     // the room as a pane of glass: gone only for whoever is in it
     const gl = arenas.find(a => a.glass.phase && (wide || a.key === at)); if (gl) gl.glass.still = calmly;
     const mine = gl && !wide ? new Set(gl.jobs.map(j => j.h.g.parent)) : null; cu.vd.value = pane.before(gl, !!mine, real, o => stays.has(o) || things[gl.key].has(o) || mine.has(o));
-    post.draw(flash, !(tick++ % 2), dim, hush, grey); pane.after(); cam.position.x -= ox; cam.position.y -= oy;
+    // the hall of the judge: whoever is in that room sees nothing else; from further away he comes up behind the monster
+    indoors = false; for (const a of arenas) { const hall = a.kit.hall; if (!hall.on) continue; const inside = !wide && a.key === at; hall.stage(inside); if (inside) { indoors = true; const own = new Set(a.jobs.map(j => j.h.g.parent)); for (const o of S.children) if (o.visible && !stays.has(o) && !things[a.key].has(o) && !own.has(o)) { o.visible = false; away.push(o); } } }
+    post.draw(flash, !(tick++ % 2), dim, hush, grey); pane.after(); for (const o of away) o.visible = true; away.length = 0; cam.position.x -= ox; cam.position.y -= oy;
   }
   // while something fights: every tick of a 60-100 Hz screen, every second one at 120-165 Hz (72 a second at 144), and about 30 when it is quiet. A machine that can't keep up gets a coarser picture, not a jerky one.
   // It goes by the usual frame, not the average: one hiccup says nothing about the machine.
@@ -332,7 +341,7 @@ export function createDungeon({ K, un, zone, faces, crew: titles, heroes }) {
       const o = who && (who.id != null ? crew.get(who.id) : master);
       if (o && o.placed) { p1.copy(o.h.g.position); p1.y += h > 0 ? h * .088 * (who.isSub ? .8 : 1) * (1 + .95 * o.h.tall) : h * .1; }
       else { const [X, Z] = un({ x, y }); floorAt(X, Z, p1).y += h / K; }
-      const far = p1.distanceTo(cam.position), [sx, sy] = toScreen(p1); return { x: sx, y: sy, z: Math.max(100, Math.round(700 - far * 8)), off: pv.z > 1 };
+      const far = p1.distanceTo(cam.position), [sx, sy] = toScreen(p1); return { x: sx, y: sy, z: Math.max(100, Math.round(700 - far * 8)), off: pv.z > 1 || indoors && !who };
     },
     get sharpness() { return r.getPixelRatio(); }, info: r.info, debug: { cam, ctl, crew, master, A, post, look, get show() { return show; }, choose, get light() { return post.light; }, S },
   };
