@@ -11,4 +11,5 @@ import { lion } from './lionheart.js';
 import { elf } from './warden.js';
 import { chrono } from './chronos.js';
 import { umbra } from './umbra.js';
-export const MORE = { storm, sakura, sea, rift, card, ink, sword, magus, lion, elf, chrono, umbra };
+import { bare } from './bare.js';
+export const MORE = { storm, sakura, sea, rift, card, ink, sword, magus, lion, elf, chrono, umbra, bare };

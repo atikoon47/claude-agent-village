@@ -175,9 +175,9 @@
   .skills button:disabled{opacity:.6;cursor:default}
   .skills .shut{position:absolute;right:6px;top:6px;width:38px;padding:0;font-size:16px}
   #dungeon{container-type:size}
-  @container (max-width:1100px){.skills .who{gap:3px}.skills .who button{font-size:10px;gap:2px;padding:2px 1px}.skills .who canvas{width:19px;height:30px}}
-  @container (max-width:1030px){.skills .who button{gap:1px}.skills .who canvas{width:17px;height:27px}}
-  @container (max-width:965px){.skills .who button{justify-content:center;padding:2px}.skills .who canvas{width:28px;height:44px}.skills .who span{display:none}}
+  @container (max-width:1100px){.skills .who:has(:nth-child(9)){gap:3px}.skills .who:has(:nth-child(9)) button{font-size:10px;gap:2px;padding:2px 1px}.skills .who:has(:nth-child(9)) canvas{width:19px;height:30px}}
+  @container (max-width:1030px){.skills .who:has(:nth-child(9)) button{gap:1px}.skills .who:has(:nth-child(9)) canvas{width:17px;height:27px}}
+  @container (max-width:965px){.skills .who:has(:nth-child(9)) button{justify-content:center;padding:2px}.skills .who:has(:nth-child(9)) canvas{width:28px;height:44px}.skills .who:has(:nth-child(9)) span{display:none}}
   @container (max-width:640px) or (max-height:560px){
     .skills{padding:5px 7px;width:min(560px,100% - 12px);bottom:5px}
     .skills button,.skills select{font-size:13px;min-height:34px}
