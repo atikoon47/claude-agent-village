@@ -45,7 +45,7 @@ export function createDungeon({ K, un, zone, faces, crew: titles, heroes }) {
     return { id, box: g, h, chest };
   }
   // the hero's own colours if it is the one that came with the agent's name, else the agent's colour, so two alike can be told apart
-  function lookOf(a) { const i = heroes.of(a), own = (a.parent || a).crewIdx === i; return own ? LOOK[i] : [LOOK[i][0], a.color]; }
+  function lookOf(a) { const i = heroes.of(a); return heroes.first(a, i) ? LOOK[i] : [LOOK[i][0], a.color]; }
   // someone was given another hero: finish the move they are in, then change where they stand
   function change(o, a) {
     const look = lookOf(a); if (o.look[0] === look[0] && o.look[1] === look[1]) return;
@@ -211,9 +211,9 @@ export function createDungeon({ K, un, zone, faces, crew: titles, heroes }) {
   const foes = arenas.map(a => { const d = document.createElement('div'); d.className = 'foe'; d.innerHTML = '<i><b></b><span></span><div class="hp"><u></u><u></u></div></i>'; el.append(d); return { a, d, b: d.querySelector('b'), s: d.querySelector('span'), u: d.querySelectorAll('u') }; });
   // the skill panel: who, what, and what it is called
   const make = (tag, cls, to, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; if (to) to.append(e); return e; };
-  const opener = make('button', 'skillOpen', el, '✨ ดูสกิล'), panel = make('div', 'skills', el); opener.onclick = () => showSkills(0); panel.hidden = true;
+  const opener = make('button', 'skillOpen', el, '✨ ดูสกิล'), panel = make('div', 'skills', el); opener.onclick = () => showSkills(heroes.team[0]); panel.hidden = true;
   const title = make('div', 'now', panel), nameE = make('b', '', title), whatE = make('span', '', title), chips = make('div', 'chips', panel), whoE = make('div', 'who', panel);
-  const heads = LOOK.map((l, i) => { const e = make('button', '', whoE), c = make('canvas', '', e); c.width = 96; c.height = 150; make('span', '', e, titles[i]); e.title = titles[i]; e.onclick = () => showSkills(i); return { e, c }; });
+  const heads = heroes.team.map(i => { const e = make('button', '', whoE), c = make('canvas', '', e); c.width = 96; c.height = 150; make('span', '', e, titles[i]); e.title = titles[i]; e.onclick = () => showSkills(i); return { i, e, c }; });
   // give this hero to one of the agents
   const giveE = make('div', 'give', panel); make('span', '', giveE, 'ให้'); const toE = make('select', '', giveE); toE.setAttribute('aria-label', 'เลือก agent'); toE.onchange = () => { chosen = +toE.value; offer(); };
   const forAll = make('button', 'big', giveE), forOne = make('button', '', giveE), undo = make('button', '', giveE, '↺ คืนตัวเดิม'); let chosen = 0, offered = '';
@@ -240,8 +240,8 @@ export function createDungeon({ K, un, zone, faces, crew: titles, heroes }) {
   let chipsOf = '';
   function paint() {
     panel.hidden = false; const { list, now, only, kind } = show, k = list[now];
-    if (!heads[0].done) heads.forEach((h, i) => { h.done = true; h.c.getContext('2d').drawImage(portrait(i), 0, 0, 96, 150); });
-    heads.forEach((h, i) => h.e.setAttribute('aria-pressed', LOOK[i][0] === kind));
+    if (!heads[0].done) heads.forEach(h => { h.done = true; h.c.getContext('2d').drawImage(portrait(h.i), 0, 0, 96, 150); });
+    heads.forEach(h => h.e.setAttribute('aria-pressed', LOOK[h.i][0] === kind));
     if (chipsOf !== kind) {
       chipsOf = kind; chips.replaceChildren();
       const all = make('button', '', chips, '▶ ทุกท่า'); all.onclick = () => choose(-1);

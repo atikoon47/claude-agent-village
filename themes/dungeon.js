@@ -40,19 +40,28 @@
   const faces = { intake: [-2.3, -4.8], wrap: [-3.1, 3.9], deliver: [3.45, -3.7], permission: [-2, -3.3], idle: [.6, 1.1] };
   const DOORSTEP = { read: px(-4.9, .1), bash: px(6.1, 0), edit: px(-1.2, -9.2), web: px(3.8, -9.1), stairs: px(1.3, -10.3) };
 
+  // Every hero there is. A choice is kept as a place in this list, so new ones go at the end and nobody is taken out.
+  const HEROES = ['Lionheart Knight', 'Frostfire Mage', 'Elven Archer', 'Shadow Walker', 'Stargazer', 'Chrono Lord', 'Storm God', 'Sakura Samurai', 'Sea Lord', 'Rift Breaker', 'Royal Gambler', 'Ink Painter', 'Sword Sovereign', 'Umbral Gentleman', 'The Unarmed'];
+  // The ones who are on the team: only they can be picked, and agents get them in this order. The rest wait here until their name is added.
+  const TEAM = ['Sword Sovereign', 'Shadow Walker', 'Umbral Gentleman', 'The Unarmed'].map(n => HEROES.indexOf(n));
+
   // Which hero an agent is: chosen for this one session, else for its project, else the one that comes with its name.
   // Kept in this browser only. It changes nothing but the looks.
   const picks = new Map((() => { try { return JSON.parse(localStorage.getItem('av-heroes')) || []; } catch { return []; } })());
   const keyOf = { session: a => 's:' + (a.sid || a.name), project: a => a.project ? 'p:' + a.project : '' };
+  const onTeam = k => TEAM.includes(picks.get(k));   // a choice of someone who is not on the team is kept, and counts again when they are back
   const heroes = {
-    picked(a) { a = a.parent || a; const i = picks.get(keyOf.session(a)) ?? picks.get(keyOf.project(a)); return i >= 0 && i < THEMES.dungeon.crew.length ? i : null; },
-    of(a) { return heroes.picked(a) ?? (a.parent || a).crewIdx % 7; },
+    team: TEAM,
+    picked(a) { a = a.parent || a; const k = [keyOf.session(a), keyOf.project(a)].find(onTeam); return k ? picks.get(k) : null; },
+    of(a) { return heroes.picked(a) ?? TEAM[(a.parent || a).crewIdx % TEAM.length]; },
+    first: (a, i) => TEAM[(a.parent || a).crewIdx] === i,   // the one this hero belongs to; everybody else wears them in a colour of their own
     all: a => a.project && picks.get(keyOf.project(a)) === heroes.of(a),   // is it what the whole project uses
-    own: a => picks.has(keyOf.session(a)),
+    own: a => onTeam(keyOf.session(a)),
     // i: which hero, or null to take back the last choice (the session's own, else the project's); scope: 'session' or 'project'
     set(a, i, scope) {
-      const s = keyOf.session(a), p = keyOf.project(a); own = picks.delete(s); if (scope === 'project' || i == null && !own) picks.delete(p);
-      if (i != null) picks.set(scope === 'project' && p ? p : s, i);
+      const s = keyOf.session(a), p = keyOf.project(a);
+      if (i == null) picks.delete(onTeam(s) ? s : p);
+      else { picks.delete(s); if (scope === 'project') picks.delete(p); picks.set(scope === 'project' && p ? p : s, i); }
       while (picks.size > 100) picks.delete(picks.keys().next().value);
       try { localStorage.setItem('av-heroes', JSON.stringify([...picks])); } catch { }
       dispatchEvent(new Event('av:cards'));
@@ -80,7 +89,7 @@
     ui: { bg: '#0b0912', bg2: '#33233f', panel: '#271d30', edge: '#110b17', line: '#7d5c43', accent: '#ffb45c', text: '#fbf1dd', sub: '#cdb79a', chip: '#19121f' },
     unitIcon: '🧰',
     toolIcons: { read: '📖', edit: '🔨', bash: '🐉', web: '🌀' },
-    crew: ['Lionheart Knight', 'Frostfire Mage', 'Elven Archer', 'Shadow Walker', 'Stargazer', 'Chrono Lord', 'Storm God', 'Sakura Samurai', 'Sea Lord', 'Rift Breaker', 'Royal Gambler', 'Ink Painter', 'Sword Sovereign', 'Umbral Gentleman', 'The Unarmed'],
+    crew: HEROES,
     lead: { name: 'Guild Master', title: 'หัวหน้ากิลด์' },
     mission: { title: 'ส่งหีบสมบัติ 20 ใบเข้าคลังกิลด์', goal: 20, timeText: '⏱ วงเวทส่งของทุก 5 หีบ' },
     words: {
