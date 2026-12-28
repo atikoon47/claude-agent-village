@@ -80,7 +80,7 @@
     ui: { bg: '#0b0912', bg2: '#33233f', panel: '#271d30', edge: '#110b17', line: '#7d5c43', accent: '#ffb45c', text: '#fbf1dd', sub: '#cdb79a', chip: '#19121f' },
     unitIcon: '🧰',
     toolIcons: { read: '📖', edit: '🔨', bash: '🐉', web: '🌀' },
-    crew: ['Lionheart Knight', 'Frostfire Mage', 'Elven Archer', 'Shadow Walker', 'Stargazer', 'Chrono Lord', 'Storm God', 'Sakura Samurai', 'Sea Lord', 'Rift Breaker', 'Royal Gambler', 'Ink Painter', 'Sword Sovereign', 'Umbral Gentleman'],
+    crew: ['Lionheart Knight', 'Frostfire Mage', 'Elven Archer', 'Shadow Walker', 'Stargazer', 'Chrono Lord', 'Storm God', 'Sakura Samurai', 'Sea Lord', 'Rift Breaker', 'Royal Gambler', 'Ink Painter', 'Sword Sovereign', 'Umbral Gentleman', 'The Unarmed'],
     lead: { name: 'Guild Master', title: 'หัวหน้ากิลด์' },
     mission: { title: 'ส่งหีบสมบัติ 20 ใบเข้าคลังกิลด์', goal: 20, timeText: '⏱ วงเวทส่งของทุก 5 หีบ' },
     words: {

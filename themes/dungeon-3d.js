@@ -16,7 +16,7 @@ import { snapshot } from './crew-3d.js';
 import { SKILLS } from './dungeon/skills.js';
 
 // one look per crew member (engine.js CREW, same order), then the ones who only come when they are picked
-const LOOK = [['lion', '#d83a34'], ['magus', '#5a6cf0'], ['elf', '#2f9a68'], ['dark', '#5a41ad'], ['star', '#3a4bb0'], ['chrono', '#1f9c90'], ['storm', '#ffc22e'], ['sakura', '#e2568a'], ['sea', '#1f7fc4'], ['rift', '#7fd9b8'], ['card', '#cf2233'], ['ink', '#5d6470'], ['sword', '#b98a34'], ['umbra', '#8e2a3a']], MASTER = ['master', '#2f8f6a'];
+const LOOK = [['lion', '#d83a34'], ['magus', '#5a6cf0'], ['elf', '#2f9a68'], ['dark', '#5a41ad'], ['star', '#3a4bb0'], ['chrono', '#1f9c90'], ['storm', '#ffc22e'], ['sakura', '#e2568a'], ['sea', '#1f7fc4'], ['rift', '#7fd9b8'], ['card', '#cf2233'], ['ink', '#5d6470'], ['sword', '#b98a34'], ['umbra', '#8e2a3a'], ['bare', '#2f5fae']], MASTER = ['master', '#2f8f6a'];
 const FINISH = 4.5;   // a tool that ran this many seconds gets a finishing blow
 const TALL = { bash: 6.4, read: 5.9, edit: 5.6, web: 5.6 };
 
@@ -276,7 +276,7 @@ export function createDungeon({ K, un, zone, faces, crew: titles, heroes }) {
     el.classList.toggle('wide', wide);
     // the tag steps aside for finishers that stand right where it is: the sword sovereign's two, the judge's hall
     for (const { a, d, b, s, u } of foes) {
-      const on = (a.state === 'waking' || a.state === 'fight' || a.state === 'dying') && (wide || a.key === at) && !show && !a.jobs.some(j => /^(p[56]|u5)/.test(j.h.lent)); d.style.opacity = on ? 1 : 0; if (!on) continue;
+      const on = (a.state === 'waking' || a.state === 'fight' || a.state === 'dying') && (wide || a.key === at) && !show && !a.jobs.some(j => /^(p[56]|u5|b5)/.test(j.h.lent)); d.style.opacity = on ? 1 : 0; if (!on) continue;
       const [x, y] = toScreen(p1.copy(a.room.at).add(p2.set(a.key === 'bash' ? -1.4 : a.key === 'edit' ? (wide ? -1.9 : -.6) : a.key === 'web' ? .6 : 0, TALL[a.key], 0))); d.style.transform = `translate(${x.toFixed(1)}px,${Math.max(wide ? 40 : 60, y).toFixed(1)}px)`;
       d.className = 'foe ' + a.tone; if (b.textContent !== a.boss) b.textContent = a.boss; if (s.textContent !== a.note) s.textContent = a.note; u[0].style.transform = `scaleX(${a.hpS})`; u[1].style.transform = `scaleX(${a.hp})`;
     }
@@ -300,8 +300,8 @@ export function createDungeon({ K, un, zone, faces, crew: titles, heroes }) {
     // the room as a pane of glass: gone only for whoever is in it
     const gl = arenas.find(a => a.glass.phase && (wide || a.key === at)); if (gl) gl.glass.still = calmly;
     const mine = gl && !wide ? new Set(gl.jobs.map(j => j.h.g.parent)) : null; cu.vd.value = pane.before(gl, !!mine, real, o => stays.has(o) || things[gl.key].has(o) || mine.has(o));
-    // the hall of the judge: whoever is in that room sees nothing else; from further away he comes up behind the monster
-    indoors = false; for (const a of arenas) { const hall = a.kit.hall; if (!hall.on) continue; const inside = !wide && a.key === at; hall.stage(inside); if (inside) { indoors = true; const own = new Set(a.jobs.map(j => j.h.g.parent)); for (const o of S.children) if (o.visible && !stays.has(o) && !things[a.key].has(o) && !own.has(o)) { o.visible = false; away.push(o); } } }
+    // the hall of the judge, and the sky above the clouds: whoever is in that room sees nothing else; from further away there is a small one, in or over the room
+    indoors = false; for (const a of arenas) for (const hall of [a.kit.hall, a.kit.heaven]) { if (!hall.on) continue; const inside = !wide && a.key === at; hall.stage(inside); if (inside) { indoors = true; const own = new Set(a.jobs.map(j => j.h.g.parent)); for (const o of S.children) if (o.visible && !stays.has(o) && !things[a.key].has(o) && !own.has(o)) { o.visible = false; away.push(o); } } }
     post.draw(flash, !(tick++ % 2), dim, hush, grey); pane.after(); for (const o of away) o.visible = true; away.length = 0; cam.position.x -= ox; cam.position.y -= oy;
   }
   // while something fights: every tick of a 60-100 Hz screen, every second one at 120-165 Hz (72 a second at 144), and about 30 when it is quiet. A machine that can't keep up gets a coarser picture, not a jerky one.
